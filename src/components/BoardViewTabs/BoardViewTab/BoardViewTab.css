@@ -1,0 +1,215 @@
+/* ========================================
+   Item da visualização
+======================================== */
+
+.board-view-tab-item {
+    display: inline-flex;
+    align-items: center;
+
+    flex-shrink: 0;
+
+    margin-bottom: -1px;
+
+    border-bottom: 2px solid transparent;
+}
+
+.board-view-tab-item-active {
+    border-bottom-color: var(--color-primary-hover);
+}
+
+.board-view-tab-item.is-dragging {
+    z-index: 5;
+    opacity: 0.55;
+}
+
+/* ========================================
+   Nome da visualização
+======================================== */
+
+.board-view-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    padding: 10px 13px;
+    margin-bottom: -1px;
+
+    border: 0;
+    border-bottom: 2px solid transparent;
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        color 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.board-view-tab:hover {
+    color: var(--color-text-primary);
+}
+
+.board-view-tab-active {
+    border-bottom-color: var(--color-primary-hover);
+
+    color: var(--color-primary-hover);
+    font-weight: 600;
+}
+
+.board-view-tab-item .board-view-tab {
+    padding-right: 7px;
+    margin-bottom: 0;
+
+    border-bottom: 0;
+}
+
+.board-view-tab-item-active .board-view-tab {
+    color: var(--color-primary-hover);
+    font-weight: 600;
+}
+
+/* ========================================
+   Menu de configurações
+======================================== */
+
+.board-view-tab-menu {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    flex-shrink: 0;
+}
+
+.board-view-tab-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 26px;
+    height: 26px;
+
+    padding: 0;
+    margin-right: 4px;
+
+    border: 0;
+    border-radius: var(--radius-sm);
+
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.board-view-tab-menu-trigger:hover,
+.board-view-tab-menu-trigger[aria-expanded='true'] {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
+}
+
+/* ========================================
+   Dropdown
+======================================== */
+
+.board-view-tab-menu-dropdown {
+    position: fixed;
+    z-index: 1000;
+
+    min-width: 190px;
+    padding: 4px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-surface);
+
+    box-shadow: var(--shadow-dropdown);
+}
+
+.board-view-tab-menu-option {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    width: 100%;
+
+    padding: 8px 9px;
+
+    border: 0;
+    border-radius: var(--radius-sm);
+
+    background-color: transparent;
+    color: var(--color-text-primary);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.board-view-tab-menu-option:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.board-view-tab-menu-option-danger {
+    color: var(--color-danger, var(--color-text-primary));
+}
+
+.board-view-tab-menu-option-danger:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-danger, var(--color-text-primary));
+}
+
+/* ========================================
+   Focus
+======================================== */
+
+.board-view-tab:focus-visible,
+.board-view-tab-menu-trigger:focus-visible,
+.board-view-tab-menu-option:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   Responsive
+======================================== */
+
+@media (max-width: 520px) {
+    .board-view-tab {
+        padding: 9px 11px;
+    }
+
+    .board-view-tab-item .board-view-tab {
+        padding-right: 6px;
+    }
+
+    .board-view-tab-menu-trigger {
+        width: 24px;
+        height: 24px;
+    }
+}

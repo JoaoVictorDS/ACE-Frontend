@@ -48,6 +48,7 @@ export const BoardTable = ({
     users,
     canMoveBoardStructure,
     canManageColumns,
+    canMoveItems,
     onItemTitleCommit,
     onItemOpen,
     onCellCommit,
@@ -341,6 +342,7 @@ export const BoardTable = ({
                                 board={board}
                                 gridTemplateColumns={gridTemplateColumns}
                                 canMoveBoardStructure={canMoveBoardStructure}
+                                canMoveItems={canMoveItems}
                                 onItemTitleCommit={onItemTitleCommit}
                                 onItemOpen={onItemOpen}
                                 onCellCommit={onCellCommit}

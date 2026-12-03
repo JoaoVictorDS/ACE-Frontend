@@ -1,5 +1,6 @@
 import { syncVisibleColumns } from './syncHandlers/columnSyncHandlers'
 import { syncItemUpdates, syncComments } from './syncHandlers/activitySyncHandlers'
+import { syncBoardViews } from './syncHandlers/boardViewSyncHandlers'
 
 export const BOARD_CHANGE_SYNC_REGISTRY = {
     COLUMN: {
@@ -22,4 +23,11 @@ export const BOARD_CHANGE_SYNC_REGISTRY = {
         UPDATE: syncComments,
         DELETE: syncComments
     },
+
+    BOARD_VIEW: {
+        CREATE: syncBoardViews,
+        UPDATE: syncBoardViews,
+        DELETE: syncBoardViews,
+        MOVE: syncBoardViews
+    }
 }

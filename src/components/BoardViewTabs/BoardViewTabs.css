@@ -1,0 +1,103 @@
+.board-view-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    width: 100%;
+    min-width: 0;
+
+    margin-bottom: 12px;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+/* ========================================
+   Lista de visualizações
+======================================== */
+
+.board-view-tabs-list {
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 4px;
+
+    overflow-x: auto;
+
+    scrollbar-width: none;
+}
+
+.board-view-tabs-list::-webkit-scrollbar {
+    display: none;
+}
+
+/* ========================================
+   Criar visualização
+======================================== */
+
+.board-view-tabs-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    gap: 6px;
+
+    padding: 7px 10px;
+    margin-bottom: 5px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.board-view-tabs-create:hover {
+    border-color: var(--color-border-strong);
+
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-primary);
+}
+
+.board-view-tabs-create:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+/* ========================================
+   Responsive
+======================================== */
+
+@media (max-width: 520px) {
+    .board-view-tabs {
+        gap: 6px;
+    }
+
+    .board-view-tabs-create {
+        width: 34px;
+        height: 34px;
+
+        padding: 0;
+    }
+
+    .board-view-tabs-create span {
+        display: none;
+    }
+}

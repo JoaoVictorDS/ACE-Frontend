@@ -14,6 +14,7 @@ export const BoardSection = ({
     users,
     board,
     canMoveBoardStructure,
+    canMoveItems,
     gridTemplateColumns,
     onItemTitleCommit,
     onItemOpen,
@@ -196,6 +197,7 @@ export const BoardSection = ({
                 gridTemplateColumns={gridTemplateColumns}
                 columns={columns}
                 users={users}
+                canMoveItems={canMoveItems}
                 selectedItemIds={selectedItemIds}
                 onToggleItemSelection={onToggleItemSelection}
                 onItemTitleCommit={onItemTitleCommit}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useBoard } from '../../hooks/useBoard'
 import { useUpdateItemTitle, useCreateItem, useDeleteItem, useMoveItem } from '../../hooks/useItem'
@@ -7,20 +7,24 @@ import { useBoardMembers, useUpdateBoardMemberPreferences } from '../../hooks/us
 import { useUser } from '../../hooks/useUser'
 import { useCreateSection, useUpdateSectionName, useMoveSection, useDeleteSection } from '../../hooks/useSection'
 import { useCreateColumn, useDeleteColumn, useMoveColumn, useUpdateColumn, useUpdateColumnRestrictions } from '../../hooks/useColumn'
+import { useCreateBoardView, useUpdateBoardView, useMoveBoardView, useDeleteBoardView } from '../../hooks/useBoardView'
 import { useToast } from '../../hooks/useToast'
 import { BoardSocketListener } from '../../listeners/BoardSocketListener/BoardSocketListener'
 import { LoadingScreen } from '../../components/LoadingScreen/LoadingScreen'
 import { AlertCircle, Ellipsis, LayoutGrid, RefreshCcw } from 'lucide-react'
+import { BoardViewTabs } from '../../components/BoardViewTabs/BoardViewTabs'
 import { BoardToolbar } from '../../components/BoardToolbar/BoardToolbar'
 import { BoardTable } from '../../components/BoardTable/BoardTable'
 import { ItemDetailsPanel } from '../../components/ItemDetailsPanel/ItemDetailsPanel'
 import { ColumnFormModal } from '../../components/ColumnFormModal/ColumnFormModal'
 import { ColumnRestrictionsModal } from '../../components/ColumnRestrictionsModal/ColumnRestrictionsModal'
+import { BoardViewFormModal } from '../../components/BoardViewFormModal/BoardViewFormModal'
 import { FeedbackState } from '../../components/FeedbackState/FeedbackState'
 import { Button } from '../../components/Button/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog'
 import { getErrorMessage } from '../../utils/error'
-import { getEffectiveBoardRole, checkCanMoveBoardStructure, checkCanManageColumns, checkCanCreateItemUpdate, checkCanCreateComment } from '../../policies/boardPolicy'
+import { applyBoardViewFilters, hasHiddenBoardItems } from '../../utils/boardViewFilters'
+import { getEffectiveBoardRole, checkCanMoveBoardStructure, checkCanManageColumns, checkCanCreateItemUpdate, checkCanCreateComment, checkCanMoveBoardViews } from '../../policies/boardPolicy'
 import './BoardPage.css'
 
 export const BoardPage = () => {
@@ -46,12 +50,22 @@ export const BoardPage = () => {
     const { updateColumn, updatingColumn, resetUpdateColumn } = useUpdateColumn()
     const { moveColumn } = useMoveColumn()
     const { deleteColumn, deletingColumn, resetDeleteColumn } = useDeleteColumn()
-
     const { updateColumnRestrictions } = useUpdateColumnRestrictions()
+
+    const { createBoardView, resetCreateBoardView } = useCreateBoardView()
+    const { updateBoardView, resetUpdateBoardView } = useUpdateBoardView()
+    const { moveBoardView } = useMoveBoardView()
+    const { deleteBoardView, deletingBoardView, resetDeleteBoardView } = useDeleteBoardView()
 
     const { updateBoardMemberPreferences } = useUpdateBoardMemberPreferences(boardId)
 
     const { error, success } = useToast()
+
+    const [selectedBoardViewId, setSelectedBoardViewId] = useState(null)
+    const [boardViewPendingDelete, setBoardViewPendingDelete] = useState(null)
+
+    const [isBoardViewFormModalOpen, setIsBoardViewFormModalOpen] = useState(false)
+    const [boardViewBeingEdited, setBoardViewBeingEdited] = useState(null)
 
     const [isColumnFormModalOpen, setIsColumnFormModalOpen] = useState(false)
     const [columnBeingEdited, setColumnBeingEdited] = useState(null)
@@ -66,9 +80,39 @@ export const BoardPage = () => {
     const [sectionPendingDelete, setSectionPendingDelete] = useState(null)
     const [selectedItemState, setSelectedItemState] = useState(null)
 
+    const selectedBoardView = board.board_views?.find((view) => view.id === selectedBoardViewId) ?? null
+    const previousBoardViewsRef = useRef(board.board_views)
+
+    const displayedBoard = useMemo(() => {
+        if (!selectedBoardView) return board
+
+        return applyBoardViewFilters(board, selectedBoardView.filters)
+    }, [board, selectedBoardView])
+
+    const hasHiddenItems = hasHiddenBoardItems(board, displayedBoard)
+
     useEffect(() => {
         setSelectedItemState(null)
+        setSelectedBoardViewId(null)
     }, [boardId])
+
+    useEffect(() => {
+        const boardViewsChanged = previousBoardViewsRef.current !== board.board_views
+
+        previousBoardViewsRef.current = board.board_views
+
+        if (!boardViewsChanged || selectedBoardViewId == null || !board.board_views) {
+            return
+        }
+
+        const selectedViewExists = board.board_views.some((view) => view.id === selectedBoardViewId)
+
+        if (selectedViewExists) return
+
+        setSelectedBoardViewId(null)
+        setSelectedItemState(null)
+        setSelectedItemIds([])
+    }, [board.board_views, selectedBoardViewId])
 
     if (boardLoading) {
         return <LoadingScreen />
@@ -97,7 +141,7 @@ export const BoardPage = () => {
     const selectedItem = selectedItemState?.boardId === boardId ? selectedItemState.item : null
 
     const totalItems = board.sections.reduce((total, section) => total + section.items.length, 0)
-    const visibleItemIds = board.sections?.flatMap((section) => section.items.filter((item) => !item.deleted_at).map((item) => item.id)) ?? []
+    const visibleItemIds = displayedBoard.sections?.flatMap((section) => section.items.filter((item) => !item.deleted_at).map((item) => item.id)) ?? []
     const selectedVisibleItemIds = selectedItemIds.filter((itemId) => visibleItemIds.includes(itemId))
     const allItemsSelected = visibleItemIds.length > 0 && visibleItemIds.every((itemId) => selectedItemIds.includes(itemId))
     const someItemsSelected = selectedVisibleItemIds.length > 0 && !allItemsSelected
@@ -106,6 +150,7 @@ export const BoardPage = () => {
     const currentBoardRole = getEffectiveBoardRole({ user, boardCreatorId: board.creator_id, boardMemberRole: currentBoardMember?.role })
 
     const canMoveBoardStructure = checkCanMoveBoardStructure(currentBoardRole)
+    const canMoveBoardViews = checkCanMoveBoardViews(currentBoardRole)
     const canManageColumns = checkCanManageColumns(currentBoardRole)
     const canCreateItemUpdate = checkCanCreateItemUpdate(currentBoardRole)
     const canCreateComment = checkCanCreateComment(currentBoardRole)
@@ -208,6 +253,8 @@ export const BoardPage = () => {
     }
 
     const handleMoveItem = async (payload) => {
+        if (hasHiddenItems) return
+
         try {
             await moveItem(payload)
         } catch (err) {
@@ -500,6 +547,105 @@ export const BoardPage = () => {
         })
     }
 
+    const handleSelectBoardView = (viewId) => {
+        setSelectedBoardViewId(viewId)
+        setSelectedItemState(null)
+        setSelectedItemIds([])
+    }
+
+    const handleOpenBoardViewFormModal = (view = null) => {
+        resetCreateBoardView()
+        resetUpdateBoardView()
+
+        setBoardViewBeingEdited(view)
+        setIsBoardViewFormModalOpen(true)
+    }
+
+    const handleCloseBoardViewFormModal = () => {
+        setIsBoardViewFormModalOpen(false)
+        setBoardViewBeingEdited(null)
+    }
+
+    const handleCreateBoardView = () => {
+        handleOpenBoardViewFormModal()
+    }
+
+    const handleSubmitBoardView = async ({ view_id, name, filters }) => {
+        const isEditing = Boolean(view_id)
+
+        const savedView = isEditing
+            ? await updateBoardView({
+                viewId: view_id,
+                data: { name, filters }
+            })
+            : await createBoardView({
+                boardId,
+                data: { name, filters }
+            })
+
+        setSelectedBoardViewId(savedView.id)
+
+        success({
+            title: isEditing
+                ? 'Visualização atualizada'
+                : 'Visualização criada',
+            message: isEditing
+                ? 'A visualização foi atualizada com sucesso.'
+                : 'A visualização foi criada com sucesso.'
+        })
+    }
+
+    const handleMoveBoardView = async ({ viewId, newOrder }) => {
+        try {
+            await moveBoardView({
+                viewId,
+                newOrder
+            })
+        } catch (err) {
+            error({
+                title: 'Erro ao reordenar as visualizações',
+                message: getErrorMessage(err)
+            })
+        }
+    }
+
+    const handleDeleteBoardView = (view) => {
+        resetDeleteBoardView()
+        setBoardViewPendingDelete(view)
+    }
+
+    const handleConfirmDeleteBoardView = async () => {
+        if (!boardViewPendingDelete || deletingBoardView) {
+            return
+        }
+
+        const view = boardViewPendingDelete
+
+        try {
+            await deleteBoardView(view.id)
+
+            if (selectedBoardViewId === view.id) {
+                handleSelectBoardView(null)
+            }
+
+            success({
+                title: 'Visualização excluída',
+                message: 'A visualização foi excluída com sucesso.'
+            })
+        } catch (err) {
+            error({
+                title: 'Erro ao excluir a visualização',
+                message: getErrorMessage(err)
+            })
+        } finally {
+            setBoardViewPendingDelete(null)
+        }
+    }
+
+    const handleCancelDeleteBoardView = () => {
+        setBoardViewPendingDelete(null)
+    }
+
     return (
         <div className="board-page">
             <BoardSocketListener boardId={boardId} />
@@ -538,6 +684,17 @@ export const BoardPage = () => {
                 </div>
             </div>
 
+            <BoardViewTabs
+                boardViews={board.board_views ?? []}
+                selectedBoardViewId={selectedBoardView?.id ?? null}
+                canMoveBoardViews={canMoveBoardViews}
+                onSelectBoardView={handleSelectBoardView}
+                onCreateBoardView={handleCreateBoardView}
+                onEditBoardView={handleOpenBoardViewFormModal}
+                onMoveBoardView={handleMoveBoardView}
+                onDeleteBoardView={handleDeleteBoardView}
+            />
+
             <BoardToolbar
                 board={board}
                 onNewItem={handleOpenAddItem}
@@ -546,10 +703,11 @@ export const BoardPage = () => {
 
             <main className="board-page-content">
                 <BoardTable
-                    board={board}
+                    board={displayedBoard}
                     users={boardMembers}
                     canMoveBoardStructure={canMoveBoardStructure}
                     canManageColumns={canManageColumns}
+                    canMoveItems={!hasHiddenItems}
                     onItemTitleCommit={handleItemTitleCommit}
                     onItemOpen={handleOpenItemDetails}
                     onCellCommit={handleCellCommit}
@@ -652,6 +810,30 @@ export const BoardPage = () => {
                     boardMembers={boardMembers}
                     onSubmit={handleSaveColumnRestrictions}
                     onClose={handleCloseColumnRestrictions}
+                />
+            )}
+
+            {isBoardViewFormModalOpen && (
+                <BoardViewFormModal
+                    key={boardViewBeingEdited?.id ?? 'new-board-view'}
+                    view={boardViewBeingEdited}
+                    columns={board.columns ?? []}
+                    boardMembers={boardMembers}
+                    onSubmit={handleSubmitBoardView}
+                    onClose={handleCloseBoardViewFormModal}
+                />
+            )}
+
+            {boardViewPendingDelete && (
+                <ConfirmDialog
+                    title="Excluir visualização?"
+                    message={`A visualização "${boardViewPendingDelete.name}" será excluída permanentemente. Essa ação não poderá ser desfeita. Deseja continuar?`}
+                    confirmLabel="Excluir visualização"
+                    cancelLabel="Cancelar"
+                    variant="danger"
+                    isPending={deletingBoardView}
+                    onConfirm={handleConfirmDeleteBoardView}
+                    onCancel={handleCancelDeleteBoardView}
                 />
             )}
         </div>

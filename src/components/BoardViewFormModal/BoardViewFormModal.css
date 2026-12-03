@@ -1,0 +1,509 @@
+/* =========================
+   Dialog
+========================= */
+
+.board-view-form-modal {
+    width: min(760px, calc(100vw - 32px));
+    max-width: 760px;
+    max-height: calc(100dvh - 32px);
+
+    margin: auto;
+    padding: 0;
+
+    overflow: hidden;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    background-color: var(--color-surface);
+    color: var(--color-text-primary);
+
+    box-shadow: var(--shadow-lg);
+}
+
+.board-view-form-modal::backdrop {
+    background-color: rgb(0 0 0 / 55%);
+    backdrop-filter: blur(3px);
+}
+
+.board-view-form-modal-content {
+    display: flex;
+    flex-direction: column;
+
+    max-height: calc(100dvh - 32px);
+    min-height: 0;
+}
+
+/* =========================
+   Header
+========================= */
+
+.board-view-form-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 16px;
+
+    padding: 20px 22px;
+
+    border-bottom: 1px solid var(--color-divider);
+}
+
+.board-view-form-modal-heading {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    min-width: 0;
+}
+
+.board-view-form-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 40px;
+    height: 40px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-surface-hover);
+    color: var(--color-primary);
+}
+
+.board-view-form-modal-heading h2 {
+    margin: 1px 0 0;
+
+    color: var(--color-text-primary);
+
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.board-view-form-modal-heading p {
+    margin: 5px 0 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.board-view-form-modal-header>button {
+    flex-shrink: 0;
+
+    min-width: 34px !important;
+    min-height: 34px !important;
+    padding: 6px !important;
+}
+
+/* =========================
+   Form
+========================= */
+
+.board-view-form-modal-form {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 0;
+    overflow: hidden;
+}
+
+.board-view-form-modal-body {
+    display: flex;
+    flex-direction: column;
+
+    gap: 22px;
+
+    min-height: 0;
+    padding: 20px 22px;
+
+    overflow-y: auto;
+}
+
+/* =========================
+   Fields
+========================= */
+
+.board-view-form-modal-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+.board-view-form-modal-field label,
+.board-view-form-modal-logic>label {
+    color: var(--color-text-primary);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.board-view-form-modal-field input,
+.board-view-form-modal-field select {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+
+    padding: 9px 12px;
+
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius-md);
+
+    outline: none;
+
+    background-color: var(--color-input-background);
+    color: var(--color-text-primary);
+
+    font-family: inherit;
+    font-size: 12px;
+
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.board-view-form-modal-field input:focus,
+.board-view-form-modal-field select:focus {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.board-view-form-modal-field input:disabled,
+.board-view-form-modal-field select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================
+   Filters section
+========================= */
+
+.board-view-form-modal-filters {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+
+    min-width: 0;
+}
+
+.board-view-form-modal-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 16px;
+}
+
+.board-view-form-modal-section-heading h3 {
+    margin: 0;
+
+    color: var(--color-text-primary);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.board-view-form-modal-section-heading p {
+    margin: 5px 0 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.board-view-form-modal-section-heading>button {
+    flex-shrink: 0;
+
+    min-height: 34px !important;
+}
+
+/* =========================
+   Empty state
+========================= */
+
+.board-view-form-modal-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 150px;
+    padding: 24px;
+
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+
+    color: var(--color-text-muted);
+
+    text-align: center;
+}
+
+.board-view-form-modal-empty svg {
+    color: var(--color-primary);
+}
+
+.board-view-form-modal-empty strong {
+    color: var(--color-text-primary);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.board-view-form-modal-empty span {
+    max-width: 320px;
+
+    color: var(--color-text-secondary);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =========================
+   Filter logic
+========================= */
+
+.board-view-form-modal-logic {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+}
+
+.board-view-form-modal-logic-options {
+    display: flex;
+    align-items: center;
+
+    gap: 4px;
+
+    padding: 3px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-surface-hover);
+}
+
+.board-view-form-modal-logic-options button {
+    min-height: 30px;
+
+    padding: 6px 10px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.board-view-form-modal-logic-options button:hover:not(:disabled) {
+    color: var(--color-text-primary);
+}
+
+.board-view-form-modal-logic-options button.is-active {
+    border-color: var(--color-border);
+
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+
+    box-shadow: var(--shadow-sm);
+}
+
+.board-view-form-modal-logic-options button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* =========================
+   Conditions
+========================= */
+
+.board-view-form-modal-condition-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+.board-view-form-modal-condition {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-surface);
+}
+
+.board-view-form-modal-condition-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+}
+
+.board-view-form-modal-condition-heading>span {
+    color: var(--color-text-secondary);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.board-view-form-modal-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 30px;
+    height: 30px;
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--radius-sm);
+
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.board-view-form-modal-remove:hover:not(:disabled) {
+    background-color: var(--color-danger-light);
+    color: var(--color-danger);
+}
+
+.board-view-form-modal-remove:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.board-view-form-modal-condition-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+}
+
+.board-view-form-modal-value-field {
+    grid-column: 1 / -1;
+}
+
+.board-view-form-modal-field-hint {
+    color: var(--color-text-muted);
+
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* =========================
+   Footer
+========================= */
+
+.board-view-form-modal-footer {
+    display: flex;
+    flex-direction: column;
+
+    gap: 12px;
+
+    padding: 16px 22px;
+
+    border-top: 1px solid var(--color-divider);
+
+    background-color: var(--color-surface);
+}
+
+.board-view-form-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width: 600px) {
+    .board-view-form-modal-header {
+        padding: 16px;
+    }
+
+    .board-view-form-modal-body {
+        padding: 16px;
+    }
+
+    .board-view-form-modal-footer {
+        padding: 14px 16px;
+    }
+
+    .board-view-form-modal-section-heading {
+        align-items: flex-start;
+    }
+
+    .board-view-form-modal-logic {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .board-view-form-modal-logic-options {
+        width: 100%;
+    }
+
+    .board-view-form-modal-logic-options button {
+        flex: 1;
+    }
+
+    .board-view-form-modal-condition-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .board-view-form-modal-value-field {
+        grid-column: auto;
+    }
+
+    .board-view-form-modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .board-view-form-modal-actions>button {
+        width: 100%;
+    }
+}

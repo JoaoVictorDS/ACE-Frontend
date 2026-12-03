@@ -4,13 +4,16 @@ import { BoardItemTitle } from '../BoardItemTitle/BoardItemTitle'
 import { BoardItemMenu } from '../BoardItemMenu/BoardItemMenu'
 import './SortableBoardItem.css'
 
-export const SortableBoardItem = ({ item, section, index, gridTemplateColumns, users, columns, selectedItemIds, onToggleItemSelection, onItemTitleCommit, onItemOpen, onCellCommit, onDeleteItem }) => {
+export const SortableBoardItem = ({ item, section, index, gridTemplateColumns, users, columns, canMoveItems, selectedItemIds, onToggleItemSelection, onItemTitleCommit, onItemOpen, onCellCommit, onDeleteItem }) => {
     const { ref, isDragging } = useSortable({
         id: item.id,
         index,
         type: 'item',
         accept: ['item'],
-        group: section.id
+        group: section.id,
+        disabled: {
+            draggable: !canMoveItems
+        }
     })
 
     return (

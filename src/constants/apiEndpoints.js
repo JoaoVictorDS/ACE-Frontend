@@ -62,6 +62,13 @@ export const API_ENDPOINTS = {
         CREATE: (workspaceId) => `/v1/workspaces/${workspaceId}/boards`
     },
 
+    BOARD_VIEWS: {
+        CREATE: (boardId) => `/v1/boards/${boardId}/views`,
+        UPDATE: (viewId) => `/v1/board-views/${viewId}`,
+        DELETE: (viewId) => `/v1/board-views/${viewId}`,
+        MOVE: (viewId) => `/v1/board-views/${viewId}/move`
+    },
+
     SECTIONS: {
         CREATE: (boardId) => `/v1/boards/${boardId}/sections`,
         UPDATE: (sectionId) => `/v1/sections/${sectionId}`,

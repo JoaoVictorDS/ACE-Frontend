@@ -44,6 +44,13 @@ export const checkCanMoveBoardStructure = (role) => {
 }
 
 /**
+ * Permissões para gerenciamento das visualizações do board.
+ */
+export const checkCanMoveBoardViews = (role) => {
+    return checkBoardPermission(role, 'EDIT')
+}
+
+/**
  * Permissões para criação de atividades.
  */
 export const checkCanCreateItemUpdate = (role) => {
