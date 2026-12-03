@@ -75,7 +75,7 @@ export const UserCell = ({ value, setValue, initialValue, editing, saving, users
                     <button
                         type="button"
                         disabled={saving}
-                        onClick={handleCommit}
+                        onClick={() => handleCommit()}
                     >
                         <Check size={14} />
                         Salvar
