@@ -41,3 +41,10 @@ export const syncVisibleColumns = ({ queryClient, boardId }) => {
 
     return currentSync
 }
+
+export const syncColumnUpdate = ({ queryClient, boardId }) => {
+    return queryClient.invalidateQueries({
+        queryKey: ['board', boardId],
+        exact: true
+    })
+}

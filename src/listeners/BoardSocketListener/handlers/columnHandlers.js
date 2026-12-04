@@ -15,23 +15,3 @@ export const createColumn = (board, event) => {
         columns: [...board.columns, newColumn]
     }
 }
-
-export const updateColumn = (board, event) => {
-    const changedFields = Object.fromEntries(
-        event.changes.fields.map(({ field, after }) => [field, after])
-    )
-
-    const updatedColumn = {
-        ...event.resource.column,
-        ...changedFields
-    }
-
-    return {
-        ...board,
-        columns: board.columns.map(column => (
-            column.id === event.entityId
-                ? { ...column, ...updatedColumn }
-                : column
-        ))
-    }
-}

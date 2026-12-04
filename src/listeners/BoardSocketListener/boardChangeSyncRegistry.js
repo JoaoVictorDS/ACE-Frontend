@@ -1,11 +1,12 @@
-import { syncVisibleColumns } from './syncHandlers/columnSyncHandlers'
+import { syncVisibleColumns, syncColumnUpdate } from './syncHandlers/columnSyncHandlers'
 import { syncItemUpdates, syncComments } from './syncHandlers/activitySyncHandlers'
 import { syncBoardViews } from './syncHandlers/boardViewSyncHandlers'
 
 export const BOARD_CHANGE_SYNC_REGISTRY = {
     COLUMN: {
         MOVE: syncVisibleColumns,
-        DELETE: syncVisibleColumns
+        DELETE: syncVisibleColumns,
+        UPDATE: syncColumnUpdate
     },
 
     COLUMN_RESTRICTION: {
