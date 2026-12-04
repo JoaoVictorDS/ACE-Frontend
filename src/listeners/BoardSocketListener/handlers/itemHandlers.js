@@ -18,7 +18,7 @@ export const createItem = (board, event) => {
     const newItem = {
         ...event.resource.item,
         section_id: event.resource.sectionId,
-        item_values: []
+        item_values: event.resource.item.item_values ?? []
     }
 
     return {

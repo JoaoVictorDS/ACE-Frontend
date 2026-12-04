@@ -26,6 +26,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
     const optionsId = useId()
     const formulaId = useId()
     const descriptionId = useId()
+    const defaultValueId = useId()
 
     const [name, setName] = useState(column?.name ?? '')
     const [dataType, setDataType] = useState(column?.data_type ?? 'TEXT')
@@ -34,6 +35,18 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
 
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState(null)
+
+    const [defaultValue, setDefaultValue] = useState(() => {
+        if (column?.data_type === 'TEXT') {
+            return column.settings?.text?.default_value ?? ''
+        }
+
+        if (column?.data_type === 'LONG_TEXT') {
+            return column.settings?.long_text?.default_value ?? ''
+        }
+
+        return ''
+    })
 
     const isEditing = Boolean(column)
 
@@ -67,9 +80,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
         const normalizedName = name.trim()
 
         if (!normalizedName) {
-            nameInputRef.current?.setCustomValidity(
-                'Informe o nome da coluna.'
-            )
+            nameInputRef.current?.setCustomValidity('Informe o nome da coluna.')
             nameInputRef.current?.reportValidity()
             nameInputRef.current?.setCustomValidity('')
             return
@@ -92,6 +103,28 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             return
         }
 
+        const normalizedDefaultValue = defaultValue.trim()
+
+        const settings = dataType === 'TEXT'
+            ? normalizedDefaultValue
+                ? {
+                    version: 1,
+                    text: {
+                        default_value: normalizedDefaultValue
+                    }
+                }
+                : null
+            : dataType === 'LONG_TEXT'
+                ? normalizedDefaultValue
+                    ? {
+                        version: 1,
+                        long_text: {
+                            default_value: normalizedDefaultValue
+                        }
+                    }
+                    : null
+                : undefined
+
         setIsSubmitting(true)
         setSubmitError(null)
 
@@ -103,7 +136,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                 options: dataType === 'SELECT' ? options : undefined,
                 formula_expression: dataType === 'FORMULA'
                     ? normalizedFormula
-                    : undefined
+                    : undefined,
+                ...(dataType === 'TEXT' || dataType === 'LONG_TEXT'
+                    ? { settings }
+                    : {})
             })
 
             onClose()
@@ -197,7 +233,13 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                 id={dataTypeId}
                                 value={dataType}
                                 onChange={(event) => {
-                                    setDataType(event.target.value)
+                                    const nextDataType = event.target.value
+
+                                    if (nextDataType !== dataType) {
+                                        setDefaultValue('')
+                                    }
+
+                                    setDataType(nextDataType)
                                     setSubmitError(null)
                                 }}
                                 disabled={isSubmitting}
@@ -217,6 +259,44 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                 Alterar o tipo pode afetar a interpretação dos valores existentes.
                             </span>
                         </div>
+
+                        {(dataType === 'TEXT' || dataType === 'LONG_TEXT') && (
+                            <div className="column-form-modal-field">
+                                <label htmlFor={defaultValueId}>
+                                    Valor padrão (opcional)
+                                </label>
+
+                                {dataType === 'TEXT' ? (
+                                    <input
+                                        id={defaultValueId}
+                                        type="text"
+                                        value={defaultValue}
+                                        onChange={(event) => {
+                                            setDefaultValue(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        placeholder="Informe um texto padrão"
+                                        disabled={isSubmitting}
+                                    />
+                                ) : (
+                                    <textarea
+                                        id={defaultValueId}
+                                        value={defaultValue}
+                                        onChange={(event) => {
+                                            setDefaultValue(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        placeholder="Informe uma descrição padrão"
+                                        rows={4}
+                                        disabled={isSubmitting}
+                                    />
+                                )}
+
+                                <span className="column-form-modal-field-hint">
+                                    Aplicado somente aos novos itens. Cada item poderá ter seu próprio valor.
+                                </span>
+                            </div>
+                        )}
 
                         {dataType === 'STATUS' && (
                             <span className="column-form-modal-field-hint">
