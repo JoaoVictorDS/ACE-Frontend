@@ -367,32 +367,18 @@ export const BoardPage = () => {
                 return
             }
 
-            try {
-                await updateColumn({
-                    columnId: column_id,
-                    data: payload,
-                })
-            } catch (err) {
-                error({
-                    title: 'Erro ao atualizar a coluna',
-                    message: getErrorMessage(err),
-                })
-            }
+            await updateColumn({
+                columnId: column_id,
+                data: payload,
+            })
 
             return
         }
 
-        try {
-            await createColumn({
-                boardId,
-                data: payload,
-            })
-        } catch (err) {
-            error({
-                title: 'Erro ao criar a coluna',
-                message: getErrorMessage(err),
-            })
-        }
+        await createColumn({
+            boardId,
+            data: payload,
+        })
     }
 
     const handleConfirmColumnDataTypeChange = async () => {
