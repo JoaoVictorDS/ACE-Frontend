@@ -45,8 +45,17 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             return column.settings?.long_text?.default_value ?? ''
         }
 
+        if (column?.data_type === 'SELECT') {
+            return column.settings?.select?.default_value ?? ''
+        }
+
         return ''
     })
+
+    const normalizedOptions = optionsText
+        .split('\n')
+        .map((option) => option.trim())
+        .filter(Boolean)
 
     const isEditing = Boolean(column)
 
@@ -86,10 +95,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             return
         }
 
-        const options = optionsText
-            .split('\n')
-            .map((option) => option.trim())
-            .filter(Boolean)
+        const options = normalizedOptions
 
         if (dataType === 'SELECT' && options.length === 0) {
             setSubmitError('Informe pelo menos uma opção para a coluna de seleção.')
@@ -105,8 +111,15 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
 
         const normalizedDefaultValue = defaultValue.trim()
 
-        const settings = dataType === 'TEXT'
-            ? normalizedDefaultValue
+        if (dataType === 'SELECT' && normalizedDefaultValue && !options.includes(normalizedDefaultValue)) {
+            setSubmitError('O valor padrão precisa corresponder a uma das opções cadastradas.')
+            return
+        }
+
+        let settings
+
+        if (dataType === 'TEXT') {
+            settings = normalizedDefaultValue
                 ? {
                     version: 1,
                     text: {
@@ -114,16 +127,25 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                     }
                 }
                 : null
-            : dataType === 'LONG_TEXT'
-                ? normalizedDefaultValue
-                    ? {
-                        version: 1,
-                        long_text: {
-                            default_value: normalizedDefaultValue
-                        }
+        } else if (dataType === 'LONG_TEXT') {
+            settings = normalizedDefaultValue
+                ? {
+                    version: 1,
+                    long_text: {
+                        default_value: normalizedDefaultValue
                     }
-                    : null
-                : undefined
+                }
+                : null
+        } else if (dataType === 'SELECT') {
+            settings = normalizedDefaultValue
+                ? {
+                    version: 1,
+                    select: {
+                        default_value: normalizedDefaultValue
+                    }
+                }
+                : null
+        }
 
         setIsSubmitting(true)
         setSubmitError(null)
@@ -137,7 +159,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                 formula_expression: dataType === 'FORMULA'
                     ? normalizedFormula
                     : undefined,
-                ...(dataType === 'TEXT' || dataType === 'LONG_TEXT'
+                ...(dataType === 'TEXT' || dataType === 'LONG_TEXT' || dataType === 'SELECT'
                     ? { settings }
                     : {})
             })
@@ -305,28 +327,77 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                         )}
 
                         {dataType === 'SELECT' && (
-                            <div className="column-form-modal-field">
-                                <label htmlFor={optionsId}>
-                                    Opções
-                                </label>
+                            <>
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={optionsId}>
+                                        Opções
+                                    </label>
 
-                                <textarea
-                                    id={optionsId}
-                                    value={optionsText}
-                                    onChange={(event) => {
-                                        setOptionsText(event.target.value)
-                                        setSubmitError(null)
-                                    }}
-                                    placeholder={'Reunião\nAtendimento\nRelatório'}
-                                    rows={4}
-                                    disabled={isSubmitting}
-                                    required
-                                />
+                                    <textarea
+                                        id={optionsId}
+                                        value={optionsText}
+                                        onChange={(event) => {
+                                            setOptionsText(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        placeholder={'Reunião\nAtendimento\nRelatório'}
+                                        rows={4}
+                                        disabled={isSubmitting}
+                                        required
+                                    />
 
-                                <span className="column-form-modal-field-hint">
-                                    Informe uma opção por linha.
-                                </span>
-                            </div>
+                                    <span className="column-form-modal-field-hint">
+                                        Informe uma opção por linha.
+                                    </span>
+                                </div>
+
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={defaultValueId}>
+                                        Valor padrão (opcional)
+                                    </label>
+
+                                    <select
+                                        id={defaultValueId}
+                                        value={
+                                            normalizedOptions.includes(defaultValue.trim())
+                                                ? defaultValue.trim()
+                                                : defaultValue.trim() || ''
+                                        }
+                                        onChange={(event) => {
+                                            setDefaultValue(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        disabled={isSubmitting || normalizedOptions.length === 0}
+                                    >
+                                        <option value="">
+                                            Sem valor padrão
+                                        </option>
+
+                                        {normalizedOptions.map((option, index) => (
+                                            <option
+                                                key={`${option}-${index}`}
+                                                value={option}
+                                            >
+                                                {option}
+                                            </option>
+                                        ))}
+
+                                        {defaultValue.trim() &&
+                                            !normalizedOptions.includes(defaultValue.trim()) && (
+                                                <option
+                                                    value={defaultValue.trim()}
+                                                    disabled
+                                                >
+                                                    {defaultValue.trim()} (opção não cadastrada)
+                                                </option>
+                                            )}
+                                    </select>
+
+                                    <span className="column-form-modal-field-hint">
+                                        Aplicado somente aos novos itens. O valor padrão precisa corresponder a uma das opções cadastradas.
+                                    </span>
+                                </div>
+                            </>
                         )}
 
                         {dataType === 'FORMULA' && (
