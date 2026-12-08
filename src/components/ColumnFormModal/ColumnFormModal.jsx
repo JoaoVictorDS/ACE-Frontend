@@ -16,6 +16,11 @@ const COLUMN_TYPES = [
     { value: 'FORMULA', label: 'Fórmula' },
 ]
 
+const NUMBER_DEFAULT_PATTERNS = {
+    INTEGER: /^-?\d+$/,
+    DECIMAL: /^-?\d+(?:\.\d+)?$/
+}
+
 export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
     const dialogRef = useRef(null)
     const nameInputRef = useRef(null)
@@ -27,6 +32,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
     const formulaId = useId()
     const descriptionId = useId()
     const defaultValueId = useId()
+    const numberFormatId = useId()
 
     const [name, setName] = useState(column?.name ?? '')
     const [dataType, setDataType] = useState(column?.data_type ?? 'TEXT')
@@ -49,8 +55,14 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             return column.settings?.select?.default_value ?? ''
         }
 
+        if (column?.data_type === 'NUMBER') {
+            return column.settings?.number?.default_value ?? ''
+        }
+
         return ''
     })
+
+    const [numberFormat, setNumberFormat] = useState(column?.settings?.number?.format ?? 'DECIMAL')
 
     const normalizedOptions = optionsText
         .split('\n')
@@ -111,6 +123,15 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
 
         const normalizedDefaultValue = defaultValue.trim()
 
+        if (dataType === 'NUMBER' && normalizedDefaultValue && !NUMBER_DEFAULT_PATTERNS[numberFormat].test(normalizedDefaultValue)) {
+            setSubmitError(
+                numberFormat === 'INTEGER'
+                    ? 'O valor padrão precisa ser um número inteiro válido.'
+                    : 'O valor padrão precisa ser um número decimal válido.'
+            )
+            return
+        }
+
         if (dataType === 'SELECT' && normalizedDefaultValue && !options.includes(normalizedDefaultValue)) {
             setSubmitError('O valor padrão precisa corresponder a uma das opções cadastradas.')
             return
@@ -145,6 +166,16 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                     }
                 }
                 : null
+        } else if (dataType === 'NUMBER') {
+            settings = {
+                version: 1,
+                number: {
+                    format: numberFormat,
+                    ...(normalizedDefaultValue
+                        ? { default_value: normalizedDefaultValue }
+                        : {})
+                }
+            }
         }
 
         setIsSubmitting(true)
@@ -159,7 +190,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                 formula_expression: dataType === 'FORMULA'
                     ? normalizedFormula
                     : undefined,
-                ...(dataType === 'TEXT' || dataType === 'LONG_TEXT' || dataType === 'SELECT'
+                ...(dataType === 'TEXT' ||
+                    dataType === 'LONG_TEXT' ||
+                    dataType === 'SELECT' ||
+                    dataType === 'NUMBER'
                     ? { settings }
                     : {})
             })
@@ -259,6 +293,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
 
                                     if (nextDataType !== dataType) {
                                         setDefaultValue('')
+
+                                        if (nextDataType === 'NUMBER') {
+                                            setNumberFormat('DECIMAL')
+                                        }
                                     }
 
                                     setDataType(nextDataType)
@@ -318,6 +356,64 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                     Aplicado somente aos novos itens. Cada item poderá ter seu próprio valor.
                                 </span>
                             </div>
+                        )}
+
+                        {dataType === 'NUMBER' && (
+                            <>
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={numberFormatId}>
+                                        Formato numérico
+                                    </label>
+
+                                    <select
+                                        id={numberFormatId}
+                                        value={numberFormat}
+                                        onChange={(event) => {
+                                            setNumberFormat(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        disabled={isSubmitting}
+                                        required
+                                    >
+                                        <option value="INTEGER">
+                                            Inteiro
+                                        </option>
+
+                                        <option value="DECIMAL">
+                                            Decimal
+                                        </option>
+                                    </select>
+
+                                    <span className="column-form-modal-field-hint">
+                                        {numberFormat === 'INTEGER'
+                                            ? 'Aceita somente números inteiros.'
+                                            : 'Aceita números inteiros ou decimais. Utilize ponto como separador decimal.'}
+                                    </span>
+                                </div>
+
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={defaultValueId}>
+                                        Valor padrão (opcional)
+                                    </label>
+
+                                    <input
+                                        id={defaultValueId}
+                                        type="text"
+                                        inputMode={numberFormat === 'INTEGER' ? 'numeric' : 'decimal'}
+                                        value={defaultValue}
+                                        onChange={(event) => {
+                                            setDefaultValue(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        placeholder="Ex.: 150 ou 150.50"
+                                        disabled={isSubmitting}
+                                    />
+
+                                    <span className="column-form-modal-field-hint">
+                                        Aplicado somente aos novos itens. Cada item poderá ter seu próprio valor.
+                                    </span>
+                                </div>
+                            </>
                         )}
 
                         {dataType === 'STATUS' && (
