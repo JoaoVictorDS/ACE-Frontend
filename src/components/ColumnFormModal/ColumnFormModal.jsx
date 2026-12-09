@@ -59,6 +59,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             return column.settings?.number?.default_value ?? ''
         }
 
+        if (column?.data_type === 'DATE') {
+            return column.settings?.date?.default_value?.slice(0, 10) ?? ''
+        }
+
         return ''
     })
 
@@ -176,6 +180,16 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                         : {})
                 }
             }
+        } else if (dataType === 'DATE') {
+            settings = {
+                version: 1,
+                date: {
+                    mode: 'MANUAL',
+                    ...(normalizedDefaultValue
+                        ? { default_value: `${normalizedDefaultValue}T00:00:00.000Z` }
+                        : {})
+                }
+            }
         }
 
         setIsSubmitting(true)
@@ -193,7 +207,8 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                 ...(dataType === 'TEXT' ||
                     dataType === 'LONG_TEXT' ||
                     dataType === 'SELECT' ||
-                    dataType === 'NUMBER'
+                    dataType === 'NUMBER' ||
+                    dataType === 'DATE'
                     ? { settings }
                     : {})
             })
@@ -414,6 +429,29 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                     </span>
                                 </div>
                             </>
+                        )}
+
+                        {dataType === 'DATE' && (
+                            <div className="column-form-modal-field">
+                                <label htmlFor={defaultValueId}>
+                                    Data padrão (opcional)
+                                </label>
+
+                                <input
+                                    id={defaultValueId}
+                                    type="date"
+                                    value={defaultValue}
+                                    onChange={(event) => {
+                                        setDefaultValue(event.target.value)
+                                        setSubmitError(null)
+                                    }}
+                                    disabled={isSubmitting}
+                                />
+
+                                <span className="column-form-modal-field-hint">
+                                    Aplicada somente aos novos itens. Cada item poderá ter sua própria data.
+                                </span>
+                            </div>
                         )}
 
                         {dataType === 'STATUS' && (
