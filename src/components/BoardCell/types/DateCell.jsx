@@ -15,7 +15,9 @@ export const formatDateForDisplay = (value) => {
 }
 
 export const DateCell = ({ value, setValue, initialValue, editing, saving, inputRef, handleStartEditing, handleCommit, handleKeyDown, column }) => {
-    if (editing) {
+    const isItemCreatedAt = column.settings?.date?.mode === 'ITEM_CREATED_AT'
+
+    if (editing && !isItemCreatedAt) {
         return (
             <div className="board-cell board-cell-date-editing">
                 <div className="board-cell-date-input-wrapper">
@@ -33,6 +35,21 @@ export const DateCell = ({ value, setValue, initialValue, editing, saving, input
                         aria-label={`Editar ${column.name}`}
                     />
                 </div>
+            </div>
+        )
+    }
+
+    if (isItemCreatedAt) {
+        return (
+            <div
+                className="board-cell board-cell-date"
+                title="Data de criação do item"
+            >
+                <CalendarDays size={14} strokeWidth={2} />
+
+                <span className="board-cell-date-text">
+                    {formatDateForDisplay(initialValue)}
+                </span>
             </div>
         )
     }

@@ -11,7 +11,8 @@ import './BoardCell.css'
 
 export const BoardCell = ({ column, item, users, onCommit }) => {
     const itemValue = item.item_values?.find((v) => v.column_id === column.id)
-    const initialValue = itemValue?.value ?? ''
+    const isItemCreatedAt = (column.data_type === 'DATE' && column.settings?.date?.mode === 'ITEM_CREATED_AT')
+    const initialValue = isItemCreatedAt ? item.created_at ?? '' : itemValue?.value ?? ''
 
     const [editing, setEditing] = useState(false)
     const [value, setValue] = useState(initialValue)
@@ -20,32 +21,37 @@ export const BoardCell = ({ column, item, users, onCommit }) => {
     const inputRef = useRef(null)
 
     useEffect(() => {
-        if (!editing) {
-            setValue(itemValue?.value ?? '')
+        if (isItemCreatedAt) {
+            setEditing(false)
+            setValue(initialValue)
+            return
         }
-    }, [itemValue?.value, editing])
+
+        if (!editing) {
+            setValue(initialValue)
+        }
+    }, [initialValue, editing, isItemCreatedAt])
 
     useEffect(() => {
-        if (editing) {
+        if (editing && !isItemCreatedAt) {
             inputRef.current?.focus()
 
             if (!['SELECT', 'STATUS'].includes(column.data_type)) {
                 inputRef.current?.select()
             }
         }
-    }, [editing, column.data_type])
+    }, [editing, column.data_type, isItemCreatedAt])
 
     const handleStartEditing = () => {
-        if (saving || column.data_type === 'FORMULA') return
-        setValue(itemValue?.value ?? '')
+        if (saving || column.data_type === 'FORMULA' || isItemCreatedAt) return
+        setValue(initialValue)
         setEditing(true)
     }
 
     const handleCancel = () => {
-        setValue(itemValue?.value ?? '')
+        setValue(initialValue)
         setEditing(false)
     }
-
 
     const handleCommit = async (nextValue = value) => {
         if (saving) return

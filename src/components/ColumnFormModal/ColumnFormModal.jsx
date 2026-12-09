@@ -33,6 +33,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
     const descriptionId = useId()
     const defaultValueId = useId()
     const numberFormatId = useId()
+    const dateModeId = useId()
 
     const [name, setName] = useState(column?.name ?? '')
     const [dataType, setDataType] = useState(column?.data_type ?? 'TEXT')
@@ -67,6 +68,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
     })
 
     const [numberFormat, setNumberFormat] = useState(column?.settings?.number?.format ?? 'DECIMAL')
+    const [dateMode, setDateMode] = useState(column?.settings?.date?.mode ?? 'MANUAL')
 
     const normalizedOptions = optionsText
         .split('\n')
@@ -184,8 +186,8 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             settings = {
                 version: 1,
                 date: {
-                    mode: 'MANUAL',
-                    ...(normalizedDefaultValue
+                    mode: dateMode,
+                    ...(dateMode === 'MANUAL' && normalizedDefaultValue
                         ? { default_value: `${normalizedDefaultValue}T00:00:00.000Z` }
                         : {})
                 }
@@ -312,6 +314,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                         if (nextDataType === 'NUMBER') {
                                             setNumberFormat('DECIMAL')
                                         }
+
+                                        if (nextDataType === 'DATE') {
+                                            setDateMode('MANUAL')
+                                        }
                                     }
 
                                     setDataType(nextDataType)
@@ -432,26 +438,71 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                         )}
 
                         {dataType === 'DATE' && (
-                            <div className="column-form-modal-field">
-                                <label htmlFor={defaultValueId}>
-                                    Data padrão (opcional)
-                                </label>
+                            <>
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={dateModeId}>
+                                        Comportamento da data
+                                    </label>
 
-                                <input
-                                    id={defaultValueId}
-                                    type="date"
-                                    value={defaultValue}
-                                    onChange={(event) => {
-                                        setDefaultValue(event.target.value)
-                                        setSubmitError(null)
-                                    }}
-                                    disabled={isSubmitting}
-                                />
+                                    <select
+                                        id={dateModeId}
+                                        value={dateMode}
+                                        onChange={(event) => {
+                                            const nextMode = event.target.value
 
-                                <span className="column-form-modal-field-hint">
-                                    Aplicada somente aos novos itens. Cada item poderá ter sua própria data.
-                                </span>
-                            </div>
+                                            if (nextMode === 'ITEM_CREATED_AT') {
+                                                setDefaultValue('')
+                                            }
+
+                                            setDateMode(nextMode)
+                                            setSubmitError(null)
+                                        }}
+                                        disabled={isSubmitting}
+                                        required
+                                    >
+                                        <option value="MANUAL">
+                                            Data manual
+                                        </option>
+
+                                        <option value="ITEM_CREATED_AT">
+                                            Data de criação do item
+                                        </option>
+                                    </select>
+
+                                    <span className="column-form-modal-field-hint">
+                                        {dateMode === 'MANUAL'
+                                            ? 'A data será informada manualmente em cada item.'
+                                            : 'A data será obtida automaticamente a partir da criação do item.'}
+                                    </span>
+                                </div>
+
+                                {dateMode === 'MANUAL' ? (
+                                    <div className="column-form-modal-field">
+                                        <label htmlFor={defaultValueId}>
+                                            Data padrão (opcional)
+                                        </label>
+
+                                        <input
+                                            id={defaultValueId}
+                                            type="date"
+                                            value={defaultValue}
+                                            onChange={(event) => {
+                                                setDefaultValue(event.target.value)
+                                                setSubmitError(null)
+                                            }}
+                                            disabled={isSubmitting}
+                                        />
+
+                                        <span className="column-form-modal-field-hint">
+                                            Aplicada somente aos novos itens. Cada item poderá ter sua própria data.
+                                        </span>
+                                    </div>
+                                ) : (
+                                    <span className="column-form-modal-field-hint">
+                                        A data de criação é automática e não poderá ser editada.
+                                    </span>
+                                )}
+                            </>
                         )}
 
                         {dataType === 'STATUS' && (
