@@ -450,7 +450,7 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                         onChange={(event) => {
                                             const nextMode = event.target.value
 
-                                            if (nextMode === 'ITEM_CREATED_AT') {
+                                            if (nextMode !== 'MANUAL') {
                                                 setDefaultValue('')
                                             }
 
@@ -467,12 +467,18 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                         <option value="ITEM_CREATED_AT">
                                             Data de criação do item
                                         </option>
+
+                                        <option value="TODAY_ON_CREATE">
+                                            Data de hoje na criação do item
+                                        </option>
                                     </select>
 
                                     <span className="column-form-modal-field-hint">
                                         {dateMode === 'MANUAL'
                                             ? 'A data será informada manualmente em cada item.'
-                                            : 'A data será obtida automaticamente a partir da criação do item.'}
+                                            : dateMode === 'TODAY_ON_CREATE'
+                                                ? 'A data será preenchida automaticamente com o dia da criação do item, mas poderá ser alterada posteriormente.'
+                                                : 'A data será obtida automaticamente a partir da criação do item e não poderá ser editada.'}
                                     </span>
                                 </div>
 
@@ -497,6 +503,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                             Aplicada somente aos novos itens. Cada item poderá ter sua própria data.
                                         </span>
                                     </div>
+                                ) : dateMode === 'TODAY_ON_CREATE' ? (
+                                    <span className="column-form-modal-field-hint">
+                                        Cada item receberá inicialmente a data do dia em que for criado. Depois, você poderá alterar essa data normalmente.
+                                    </span>
                                 ) : (
                                     <span className="column-form-modal-field-hint">
                                         A data de criação é automática e não poderá ser editada.
