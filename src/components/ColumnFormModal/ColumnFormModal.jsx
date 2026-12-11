@@ -21,7 +21,7 @@ const NUMBER_DEFAULT_PATTERNS = {
     DECIMAL: /^-?\d+(?:\.\d+)?$/
 }
 
-export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
+export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose }) => {
     const dialogRef = useRef(null)
     const nameInputRef = useRef(null)
 
@@ -34,11 +34,13 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
     const defaultValueId = useId()
     const numberFormatId = useId()
     const dateModeId = useId()
+    const statusColumnIdId = useId()
 
     const [name, setName] = useState(column?.name ?? '')
     const [dataType, setDataType] = useState(column?.data_type ?? 'TEXT')
     const [optionsText, setOptionsText] = useState(column?.options?.join('\n') ?? '')
     const [formulaExpression, setFormulaExpression] = useState(column?.formula_expression ?? '')
+    const [statusColumnId, setStatusColumnId] = useState(column?.settings?.date?.status_column_id != null ? String(column.settings.date.status_column_id) : '')
 
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState(null)
@@ -74,6 +76,8 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
         .split('\n')
         .map((option) => option.trim())
         .filter(Boolean)
+
+    const statusColumns = columns.filter(({ data_type, deleted_at }) => data_type === 'STATUS' && !deleted_at)
 
     const isEditing = Boolean(column)
 
@@ -143,6 +147,15 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
             return
         }
 
+        if (dataType === 'DATE' && dateMode === 'COMPLETION_DATE') {
+            const isValidStatusColumn = statusColumns.some(({ id }) => String(id) === statusColumnId)
+
+            if (!isValidStatusColumn) {
+                setSubmitError('Selecione uma coluna STATUS válida para associar à data de conclusão.')
+                return
+            }
+        }
+
         let settings
 
         if (dataType === 'TEXT') {
@@ -189,6 +202,9 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                     mode: dateMode,
                     ...(dateMode === 'MANUAL' && normalizedDefaultValue
                         ? { default_value: `${normalizedDefaultValue}T00:00:00.000Z` }
+                        : {}),
+                    ...(dateMode === 'COMPLETION_DATE'
+                        ? { status_column_id: Number(statusColumnId) }
                         : {})
                 }
             }
@@ -471,6 +487,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                         <option value="TODAY_ON_CREATE">
                                             Data de hoje na criação do item
                                         </option>
+
+                                        <option value="COMPLETION_DATE">
+                                            Data de conclusão
+                                        </option>
                                     </select>
 
                                     <span className="column-form-modal-field-hint">
@@ -478,7 +498,10 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                             ? 'A data será informada manualmente em cada item.'
                                             : dateMode === 'TODAY_ON_CREATE'
                                                 ? 'A data será preenchida automaticamente com o dia da criação do item, mas poderá ser alterada posteriormente.'
-                                                : 'A data será obtida automaticamente a partir da criação do item e não poderá ser editada.'}
+                                                : dateMode === 'ITEM_CREATED_AT'
+                                                    ? 'A data será obtida automaticamente a partir da criação do item e não poderá ser editada.'
+                                                    : 'A data será preenchida automaticamente quando o item entrar no status Concluído da coluna STATUS selecionada.'
+                                        }
                                     </span>
                                 </div>
 
@@ -507,6 +530,46 @@ export const ColumnFormModal = ({ column = null, onSubmit, onClose }) => {
                                     <span className="column-form-modal-field-hint">
                                         Cada item receberá inicialmente a data do dia em que for criado. Depois, você poderá alterar essa data normalmente.
                                     </span>
+                                ) : dateMode === 'COMPLETION_DATE' ? (
+                                    <div className="column-form-modal-field">
+                                        <label htmlFor={statusColumnIdId}>
+                                            Coluna STATUS associada
+                                        </label>
+
+                                        <select
+                                            id={statusColumnIdId}
+                                            value={statusColumnId}
+                                            onChange={(event) => {
+                                                setStatusColumnId(event.target.value)
+                                                setSubmitError(null)
+                                            }}
+                                            disabled={isSubmitting || statusColumns.length === 0}
+                                            required
+                                        >
+                                            <option value="">
+                                                Selecione uma coluna STATUS
+                                            </option>
+
+                                            {statusColumns.map((statusColumn) => (
+                                                <option
+                                                    key={statusColumn.id}
+                                                    value={statusColumn.id}
+                                                >
+                                                    {statusColumn.name}
+                                                </option>
+                                            ))}
+                                        </select>
+
+                                        <span className="column-form-modal-field-hint">
+                                            A data será atualizada automaticamente quando o item entrar em Concluído nessa coluna. Se sair e entrar novamente, uma nova data será registrada.
+                                        </span>
+
+                                        {statusColumns.length === 0 && (
+                                            <span className="column-form-modal-field-hint">
+                                                Crie primeiro uma coluna STATUS neste quadro.
+                                            </span>
+                                        )}
+                                    </div>
                                 ) : (
                                     <span className="column-form-modal-field-hint">
                                         A data de criação é automática e não poderá ser editada.

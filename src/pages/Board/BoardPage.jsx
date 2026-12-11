@@ -784,6 +784,7 @@ export const BoardPage = () => {
                 <ColumnFormModal
                     key={columnBeingEdited?.id ?? 'new-column'}
                     column={columnBeingEdited}
+                    columns={board.columns ?? []}
                     onSubmit={handleSubmitColumn}
                     onClose={handleCloseColumnModal}
                 />
