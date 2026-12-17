@@ -1,0 +1,625 @@
+/* ========================================
+   Visualização
+======================================== */
+
+.board-cell-deadline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    flex: 1 1 auto;
+
+    width: auto;
+    height: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+    padding: 0 14px;
+
+    border: 0;
+    border-radius: 0;
+
+    background-color: transparent;
+    color: var(--color-text-secondary);
+
+    font-family: inherit;
+    font-size: 11px;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s ease;
+}
+
+.board-cell-deadline:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.board-cell-deadline>svg {
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    transition: color 0.15s ease;
+}
+
+.board-cell-deadline:hover>svg {
+    color: var(--color-primary);
+}
+
+.board-cell-deadline-text {
+    overflow: hidden;
+    min-width: 0;
+    max-width: 100%;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    font-size: 10px;
+}
+
+/* ========================================
+   Célula em edição
+======================================== */
+
+.board-cell-deadline-editing {
+    justify-content: center;
+
+    min-height: 32px;
+
+    background-color: var(--color-surface);
+
+    cursor: default;
+}
+
+
+/* ========================================
+   Calendário compacto
+======================================== */
+
+.board-cell-deadline-calendar {
+    position: fixed;
+
+    z-index: 10000;
+
+    width: 320px;
+    max-width: calc(100vw - 16px);
+
+    box-sizing: border-box;
+
+    padding: 11px;
+
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+
+    background-color: var(--color-surface);
+
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+
+    color: var(--color-text-primary);
+    cursor: default;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+
+/* ========================================
+   Cabeçalho
+======================================== */
+
+.board-cell-deadline-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.board-cell-deadline-icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 26px;
+    height: 26px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--radius-md);
+
+    background-color: transparent;
+    color: var(--color-text-secondary);
+
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.board-cell-deadline-icon-button:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-primary);
+}
+
+.board-cell-deadline-icon-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+
+/* ========================================
+   Datas selecionadas
+======================================== */
+
+.board-cell-deadline-selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+
+    margin-bottom: 11px;
+}
+
+.board-cell-deadline-selection-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    min-width: 0;
+    padding: 7px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-input-background);
+}
+
+.board-cell-deadline-selection-field>label {
+    color: var(--color-text-muted);
+    font-size: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.board-cell-deadline-selection-value {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.board-cell-deadline-selection-value input[type="date"] {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+
+    padding: 0;
+
+    border: 0;
+    outline: 0;
+
+    background-color: transparent;
+    color: var(--color-text-primary);
+
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.board-cell-deadline-selection-value input[type="date"]:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 3px;
+}
+
+.board-cell-deadline-selection-value input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.board-cell-deadline-selection-value button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 18px;
+    height: 18px;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 4px;
+
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    cursor: pointer;
+}
+
+.board-cell-deadline-selection-value button:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-primary);
+}
+
+.board-cell-deadline-selection-value button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+
+/* ========================================
+   Navegação entre meses
+======================================== */
+
+.board-cell-deadline-month-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 8px;
+}
+
+.board-cell-deadline-month-navigation strong {
+    color: var(--color-text-primary);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+/* ========================================
+   Grade do calendário
+======================================== */
+
+.board-cell-deadline-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+}
+
+.board-cell-deadline-weekday {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 24px;
+
+    color: var(--color-text-muted);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.board-cell-deadline-calendar-empty {
+    aspect-ratio: 1;
+}
+
+.board-cell-deadline-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    aspect-ratio: 1;
+    min-width: 0;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: var(--radius-md);
+
+    background-color: transparent;
+    color: var(--color-text-secondary);
+
+    font-family: inherit;
+    font-size: 10px;
+
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.board-cell-deadline-day:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text-primary);
+}
+
+.board-cell-deadline-day.is-in-range {
+    border-radius: 0;
+
+    background-color: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-text-primary);
+}
+
+.board-cell-deadline-day.is-start,
+.board-cell-deadline-day.is-end {
+    border-radius: 50%;
+
+    background-color: var(--color-primary);
+    color: #fff;
+
+    font-weight: 600;
+}
+
+.board-cell-deadline-day:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+
+/* ========================================
+   Instrução e ações
+======================================== */
+
+.board-cell-deadline-hint {
+    min-height: 14px;
+    margin: 9px 0;
+
+    color: var(--color-text-muted);
+    font-size: 9px;
+    text-align: center;
+}
+
+.board-cell-deadline-calendar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+
+    padding-top: 8px;
+
+    border-top: 1px solid var(--color-border);
+}
+
+.board-cell-deadline-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.board-cell-deadline-clear-button,
+.board-cell-deadline-cancel-button,
+.board-cell-deadline-confirm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+
+    min-height: 27px;
+    padding: 0 8px;
+
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.board-cell-deadline-clear-button {
+    background-color: transparent;
+    color: var(--color-text-muted);
+}
+
+.board-cell-deadline-clear-button:hover {
+    color: var(--color-text-primary);
+    background-color: var(--color-surface-hover);
+}
+
+.board-cell-deadline-cancel-button {
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    color: var(--color-text-secondary);
+}
+
+.board-cell-deadline-cancel-button:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.board-cell-deadline-confirm-button {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+.board-cell-deadline-confirm-button:hover {
+    filter: brightness(1.08);
+}
+
+.board-cell-deadline-clear-button:disabled,
+.board-cell-deadline-cancel-button:disabled,
+.board-cell-deadline-confirm-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* ========================================
+   Célula com informações de execução
+======================================== */
+
+.board-cell-deadline-display {
+    display: flex;
+    align-items: stretch;
+
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+
+    box-sizing: border-box;
+
+    border-right: 1px solid var(--color-border-strong);
+}
+
+.board-cell-deadline-display>.board-cell-deadline,
+.board-cell-deadline-display>.board-cell-empty {
+    flex: 1 1 auto;
+
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+}
+
+/* A célula já possui a borda divisória no contêiner do Board. */
+.board-cell-deadline-display>.board-cell-empty {
+    border-right: 0;
+}
+
+
+/* ========================================
+   Popover de execução
+======================================== */
+
+.board-cell-deadline-info-popover {
+    position: fixed;
+
+    z-index: 10000;
+
+    width: 245px;
+    max-width: calc(100vw - 16px);
+
+    box-sizing: border-box;
+    padding: 11px;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+
+    background-color: var(--color-surface);
+
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+
+    color: var(--color-text-primary);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+}
+
+/* ========================================
+   Cabeçalho
+======================================== */
+
+.board-cell-deadline-info-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    margin-bottom: 12px;
+}
+
+.board-cell-deadline-info-header>div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--color-text-secondary);
+}
+
+.board-cell-deadline-info-header>div svg {
+    color: var(--color-primary);
+}
+
+.board-cell-deadline-info-section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    margin: 3px 0 8px;
+
+    color: var(--color-text-muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.board-cell-deadline-info-section-title svg {
+    color: var(--color-primary);
+}
+
+.board-cell-deadline-info-item.planned+.board-cell-deadline-info-item.planned {
+    margin-top: 9px;
+}
+
+.board-cell-deadline-info-header strong {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ========================================
+   Informações individuais
+======================================== */
+
+.board-cell-deadline-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.board-cell-deadline-info-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--color-text-muted);
+
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.board-cell-deadline-info-label svg {
+    color: var(--color-primary);
+}
+
+.board-cell-deadline-info-item.completed .board-cell-deadline-info-label svg {
+    color: #15803d;
+}
+
+.board-cell-deadline-info-value {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.board-cell-deadline-info-value strong {
+    color: var(--color-text-primary);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.board-cell-deadline-info-value span {
+    color: var(--color-text-secondary);
+
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+.board-cell-deadline-info-empty {
+    color: var(--color-text-muted);
+
+    font-size: 10px;
+    font-style: italic;
+}
+
+.board-cell-deadline-info-divider {
+    height: 1px;
+    margin: 12px 0;
+
+    background-color: var(--color-border);
+}
+
+.board-cell-deadline-info-hint {
+    margin: 12px 0 0;
+    padding-top: 9px;
+
+    border-top: 1px solid var(--color-border);
+
+    color: var(--color-text-muted);
+
+    font-size: 9px;
+    line-height: 1.4;
+}

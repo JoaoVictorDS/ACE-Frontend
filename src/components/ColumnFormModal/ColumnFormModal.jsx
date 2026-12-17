@@ -10,6 +10,7 @@ const COLUMN_TYPES = [
     { value: 'LONG_TEXT', label: 'Texto longo' },
     { value: 'NUMBER', label: 'Número' },
     { value: 'DATE', label: 'Data' },
+    { value: 'DEADLINE', label: 'Prazo' },
     { value: 'STATUS', label: 'Status' },
     { value: 'SELECT', label: 'Seleção' },
     { value: 'USER', label: 'Usuário' },
@@ -20,6 +21,12 @@ const NUMBER_DEFAULT_PATTERNS = {
     INTEGER: /^-?\d+$/,
     DECIMAL: /^-?\d+(?:\.\d+)?$/
 }
+
+const DEADLINE_HOLIDAY_OPTIONS = [
+    { value: 'NATIONAL', label: 'Feriados nacionais' },
+    { value: 'STATE', label: 'Feriados estaduais' },
+    { value: 'CUSTOM', label: 'Feriados personalizados', disabled: true }
+]
 
 export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose }) => {
     const dialogRef = useRef(null)
@@ -35,12 +42,22 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
     const numberFormatId = useId()
     const dateModeId = useId()
     const statusColumnIdId = useId()
+    const deadlineNumberColumnIdId = useId()
+    const deadlineStatusColumnIdId = useId()
+    const includeStartDateId = useId()
+    const countWeekendsId = useId()
+    const holidaySourcesId = useId()
 
     const [name, setName] = useState(column?.name ?? '')
     const [dataType, setDataType] = useState(column?.data_type ?? 'TEXT')
     const [optionsText, setOptionsText] = useState(column?.options?.join('\n') ?? '')
     const [formulaExpression, setFormulaExpression] = useState(column?.formula_expression ?? '')
     const [statusColumnId, setStatusColumnId] = useState(column?.settings?.date?.status_column_id != null ? String(column.settings.date.status_column_id) : '')
+    const [deadlineNumberColumnId, setDeadlineNumberColumnId] = useState(column?.settings?.deadline?.number_column_id != null ? String(column.settings.deadline.number_column_id) : '')
+    const [deadlineStatusColumnId, setDeadlineStatusColumnId] = useState(column?.settings?.deadline?.status_column_id != null ? String(column.settings.deadline.status_column_id) : '')
+    const [includeStartDate, setIncludeStartDate] = useState(column?.settings?.deadline?.include_start_date ?? false)
+    const [countWeekends, setCountWeekends] = useState(column?.settings?.deadline?.count_weekends ?? false)
+    const [holidaySources, setHolidaySources] = useState(() => (Array.isArray(column?.settings?.deadline?.holiday_sources) ? column.settings.deadline.holiday_sources : []))
 
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState(null)
@@ -78,6 +95,7 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
         .filter(Boolean)
 
     const statusColumns = columns.filter(({ data_type, deleted_at }) => data_type === 'STATUS' && !deleted_at)
+    const integerNumberColumns = columns.filter(({ data_type, deleted_at, settings }) => (data_type === 'NUMBER' && !deleted_at && settings?.number?.format === 'INTEGER'))
 
     const isEditing = Boolean(column)
 
@@ -156,6 +174,18 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
             }
         }
 
+        if (dataType === 'DEADLINE') {
+            if (deadlineNumberColumnId && !integerNumberColumns.some(({ id }) => String(id) === deadlineNumberColumnId)) {
+                setSubmitError('Selecione uma coluna NUMBER ativa configurada como INTEGER.')
+                return
+            }
+
+            if (deadlineStatusColumnId && !statusColumns.some(({ id }) => String(id) === deadlineStatusColumnId)) {
+                setSubmitError('Selecione uma coluna STATUS válida para associar ao prazo.')
+                return
+            }
+        }
+
         let settings
 
         if (dataType === 'TEXT') {
@@ -208,6 +238,21 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                         : {})
                 }
             }
+        } else if (dataType === 'DEADLINE') {
+            settings = {
+                version: 1,
+                deadline: {
+                    ...(deadlineNumberColumnId
+                        ? { number_column_id: Number(deadlineNumberColumnId) }
+                        : {}),
+                    ...(deadlineStatusColumnId
+                        ? { status_column_id: Number(deadlineStatusColumnId) }
+                        : {}),
+                    include_start_date: includeStartDate,
+                    count_weekends: countWeekends,
+                    holiday_sources: holidaySources
+                }
+            }
         }
 
         setIsSubmitting(true)
@@ -226,7 +271,8 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                     dataType === 'LONG_TEXT' ||
                     dataType === 'SELECT' ||
                     dataType === 'NUMBER' ||
-                    dataType === 'DATE'
+                    dataType === 'DATE' ||
+                    dataType === 'DEADLINE'
                     ? { settings }
                     : {})
             })
@@ -575,6 +621,180 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                                         A data de criação é automática e não poderá ser editada.
                                     </span>
                                 )}
+                            </>
+                        )}
+
+                        {dataType === 'DEADLINE' && (
+                            <>
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={deadlineNumberColumnIdId}>
+                                        Coluna NUMBER (inteiro) associada (opcional)
+                                    </label>
+
+                                    <select
+                                        id={deadlineNumberColumnIdId}
+                                        value={deadlineNumberColumnId}
+                                        onChange={(event) => {
+                                            setDeadlineNumberColumnId(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        disabled={isSubmitting}
+                                    >
+                                        <option value="">
+                                            Sem associação
+                                        </option>
+
+                                        {integerNumberColumns.map((numberColumn) => (
+                                            <option
+                                                key={numberColumn.id}
+                                                value={numberColumn.id}
+                                            >
+                                                {numberColumn.name}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <span className="column-form-modal-field-hint">
+                                        Quando associada, a quantidade de dias poderá calcular o prazo.
+                                        Alterações manuais nas datas também atualizarão o INTEGER.
+                                    </span>
+
+                                    {integerNumberColumns.length === 0 && (
+                                        <span className="column-form-modal-field-hint">
+                                            Crie primeiro uma coluna NUMBER com formato inteiro.
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="column-form-modal-field">
+                                    <label htmlFor={deadlineStatusColumnIdId}>
+                                        Coluna STATUS associada (opcional)
+                                    </label>
+
+                                    <select
+                                        id={deadlineStatusColumnIdId}
+                                        value={deadlineStatusColumnId}
+                                        onChange={(event) => {
+                                            setDeadlineStatusColumnId(event.target.value)
+                                            setSubmitError(null)
+                                        }}
+                                        disabled={isSubmitting}
+                                    >
+                                        <option value="">
+                                            Sem associação
+                                        </option>
+
+                                        {statusColumns.map((statusColumn) => (
+                                            <option
+                                                key={statusColumn.id}
+                                                value={statusColumn.id}
+                                            >
+                                                {statusColumn.name}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <span className="column-form-modal-field-hint">
+                                        Ao associar uma coluna STATUS, o sistema acompanhará
+                                        automaticamente o início e a conclusão da execução.
+                                    </span>
+
+                                    {statusColumns.length === 0 && (
+                                        <span className="column-form-modal-field-hint">
+                                            Crie primeiro uma coluna STATUS neste quadro.
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="column-form-modal-field">
+                                    <span className="column-form-modal-field-label">
+                                        Regras de contagem
+                                    </span>
+
+                                    <label
+                                        className="column-form-modal-checkbox"
+                                        htmlFor={includeStartDateId}
+                                    >
+                                        <input
+                                            id={includeStartDateId}
+                                            type="checkbox"
+                                            checked={includeStartDate}
+                                            onChange={(event) => {
+                                                setIncludeStartDate(event.target.checked)
+                                                setSubmitError(null)
+                                            }}
+                                            disabled={isSubmitting}
+                                        />
+
+                                        <span>Contar o dia atual no início automático do prazo</span>
+                                    </label>
+
+                                    <span className="column-form-modal-field-hint">
+                                        Define se o dia atual entra na contagem quando o sistema
+                                        gera automaticamente o início do prazo.
+                                    </span>
+
+                                    <label
+                                        className="column-form-modal-checkbox"
+                                        htmlFor={countWeekendsId}
+                                    >
+                                        <input
+                                            id={countWeekendsId}
+                                            type="checkbox"
+                                            checked={countWeekends}
+                                            onChange={(event) => {
+                                                setCountWeekends(event.target.checked)
+                                                setSubmitError(null)
+                                            }}
+                                            disabled={isSubmitting}
+                                        />
+
+                                        <span>Contar sábados e domingos</span>
+                                    </label>
+                                </div>
+
+                                <div className="column-form-modal-field">
+                                    <span className="column-form-modal-field-label">
+                                        Feriados que não entram na contagem
+                                    </span>
+
+                                    {DEADLINE_HOLIDAY_OPTIONS.map((source) => {
+                                        const inputId = `${holidaySourcesId}-${source.value}`
+
+                                        return (
+                                            <label
+                                                key={source.value}
+                                                className="column-form-modal-checkbox"
+                                                htmlFor={inputId}
+                                            >
+                                                <input
+                                                    id={inputId}
+                                                    type="checkbox"
+                                                    checked={holidaySources.includes(source.value)}
+                                                    disabled={isSubmitting || source.disabled}
+                                                    onChange={(event) => {
+                                                        setHolidaySources((currentSources) => (
+                                                            event.target.checked
+                                                                ? [...currentSources, source.value]
+                                                                : currentSources.filter(
+                                                                    value => value !== source.value
+                                                                )
+                                                        ))
+
+                                                        setSubmitError(null)
+                                                    }}
+                                                />
+
+                                                <span>{source.label}</span>
+                                            </label>
+                                        )
+                                    })}
+
+                                    <span className="column-form-modal-field-hint">
+                                        As fontes selecionadas serão tratadas como dias não úteis.
+                                        Calendários personalizados serão disponibilizados futuramente.
+                                    </span>
+                                </div>
                             </>
                         )}
 

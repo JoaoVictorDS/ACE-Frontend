@@ -7,12 +7,41 @@ import { SelectCell } from './types/SelectCell'
 import { UserCell } from './types/UserCell'
 import { TextCell } from './types/TextCell'
 import { StatusCell } from './types/StatusCell'
+import { DeadlineCell } from './types/DeadlineCell'
 import './BoardCell.css'
+
+const EMPTY_DEADLINE_VALUE = Object.freeze({
+    start_date: null,
+    due_date: null
+})
+
+const normalizeDeadlineDate = (value) => {
+    return typeof value === 'string' && value
+        ? value.slice(0, 10)
+        : null
+}
+
+const hasSameDeadlineDates = (first, second) => {
+    return (
+        normalizeDeadlineDate(first?.start_date) === normalizeDeadlineDate(second?.start_date) &&
+        normalizeDeadlineDate(first?.due_date) === normalizeDeadlineDate(second?.due_date)
+    )
+}
 
 export const BoardCell = ({ column, item, users, onCommit }) => {
     const itemValue = item.item_values?.find((v) => v.column_id === column.id)
     const isItemCreatedAt = (column.data_type === 'DATE' && column.settings?.date?.mode === 'ITEM_CREATED_AT')
-    const initialValue = isItemCreatedAt ? item.created_at ?? '' : itemValue?.value ?? ''
+    const isDeadline = column.data_type === 'DEADLINE'
+    const rawDeadlineValue = itemValue?.value
+    const initialValue = isItemCreatedAt
+        ? item.created_at ?? ''
+        : isDeadline
+            ? (
+                rawDeadlineValue && typeof rawDeadlineValue === 'object' && !Array.isArray(rawDeadlineValue)
+                    ? rawDeadlineValue
+                    : EMPTY_DEADLINE_VALUE
+            )
+            : itemValue?.value ?? ''
 
     const [editing, setEditing] = useState(false)
     const [value, setValue] = useState(initialValue)
@@ -56,7 +85,11 @@ export const BoardCell = ({ column, item, users, onCommit }) => {
     const handleCommit = async (nextValue = value) => {
         if (saving) return
 
-        if (nextValue === initialValue) {
+        const isUnchanged = column.data_type === 'DEADLINE'
+            ? hasSameDeadlineDates(nextValue, initialValue)
+            : nextValue === initialValue
+
+        if (isUnchanged) {
             setEditing(false)
             return
         }
@@ -97,6 +130,7 @@ export const BoardCell = ({ column, item, users, onCommit }) => {
         case 'LONG_TEXT': return <LongTextCell {...cellProps} />
         case 'NUMBER': return <NumberCell {...cellProps} />
         case 'DATE': return <DateCell {...cellProps} />
+        case 'DEADLINE': return <DeadlineCell {...cellProps} />
         case 'STATUS': return <StatusCell {...cellProps} />
         case 'SELECT': return <SelectCell {...cellProps} />
         case 'USER': return <UserCell {...cellProps} />

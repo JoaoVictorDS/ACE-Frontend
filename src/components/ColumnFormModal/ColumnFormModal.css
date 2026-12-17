@@ -206,6 +206,56 @@
     line-height: 1.5;
 }
 
+.column-form-modal-field-label {
+    color: var(--color-text-primary);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* =========================
+   Checkbox
+========================= */
+
+.column-form-modal-checkbox {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+
+    width: fit-content;
+
+    cursor: pointer;
+}
+
+.column-form-modal-checkbox input[type="checkbox"] {
+    appearance: auto;
+
+    flex: 0 0 16px;
+
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    min-height: 16px;
+
+    margin: 0;
+    padding: 0;
+
+    cursor: pointer;
+}
+
+.column-form-modal-checkbox input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+}
+
+.column-form-modal-checkbox span {
+    color: var(--color-text-primary);
+
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
 /* =========================
    Footer
 ========================= */
