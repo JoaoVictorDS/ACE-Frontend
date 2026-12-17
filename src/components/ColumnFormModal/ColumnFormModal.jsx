@@ -22,6 +22,15 @@ const NUMBER_DEFAULT_PATTERNS = {
     DECIMAL: /^-?\d+(?:\.\d+)?$/
 }
 
+const STATUS_DEFAULT_OPTIONS = [
+    { value: 'NOT_STARTED', label: 'Não iniciado' },
+    { value: 'IN_PROGRESS', label: 'Em andamento' },
+    { value: 'WAITING', label: 'Aguardando' },
+    { value: 'BLOCKED', label: 'Bloqueado' },
+    { value: 'COMPLETED', label: 'Concluído' },
+    { value: 'CANCELED', label: 'Cancelado' }
+]
+
 const DEADLINE_HOLIDAY_OPTIONS = [
     { value: 'NATIONAL', label: 'Feriados nacionais' },
     { value: 'STATE', label: 'Feriados estaduais' },
@@ -81,6 +90,10 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
 
         if (column?.data_type === 'DATE') {
             return column.settings?.date?.default_value?.slice(0, 10) ?? ''
+        }
+
+        if (column?.data_type === 'STATUS') {
+            return column.settings?.status?.default_value ?? ''
         }
 
         return ''
@@ -253,6 +266,15 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                     holiday_sources: holidaySources
                 }
             }
+        } else if (dataType === 'STATUS') {
+            settings = normalizedDefaultValue
+                ? {
+                    version: 1,
+                    status: {
+                        default_value: normalizedDefaultValue
+                    }
+                }
+                : null
         }
 
         setIsSubmitting(true)
@@ -272,7 +294,8 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                     dataType === 'SELECT' ||
                     dataType === 'NUMBER' ||
                     dataType === 'DATE' ||
-                    dataType === 'DEADLINE'
+                    dataType === 'DEADLINE' ||
+                    dataType === 'STATUS'
                     ? { settings }
                     : {})
             })
@@ -799,9 +822,38 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                         )}
 
                         {dataType === 'STATUS' && (
-                            <span className="column-form-modal-field-hint">
-                                Utilize os estados padronizados do sistema: Parado, Em andamento e Concluído.
-                            </span>
+                            <div className="column-form-modal-field">
+                                <label htmlFor={defaultValueId}>
+                                    Valor inicial (opcional)
+                                </label>
+
+                                <select
+                                    id={defaultValueId}
+                                    value={defaultValue}
+                                    onChange={(event) => {
+                                        setDefaultValue(event.target.value)
+                                        setSubmitError(null)
+                                    }}
+                                    disabled={isSubmitting}
+                                >
+                                    <option value="">
+                                        Sem valor inicial
+                                    </option>
+
+                                    {STATUS_DEFAULT_OPTIONS.map((status) => (
+                                        <option
+                                            key={status.value}
+                                            value={status.value}
+                                        >
+                                            {status.label}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                <span className="column-form-modal-field-hint">
+                                    Aplicado somente aos novos itens. Cada item poderá ter seu próprio status.
+                                </span>
+                            </div>
                         )}
 
                         {dataType === 'SELECT' && (
