@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { Columns3, X } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { Columns3, Search, X } from 'lucide-react'
+import { UserAvatar } from '../UserAvatar/UserAvatar'
+import { normalizeText } from '../../utils/text'
 import { Button } from '../Button/Button'
 import { FormFeedback } from '../FormFeedback/FormFeedback'
 import { getErrorMessage } from '../../utils/error'
@@ -37,7 +39,7 @@ const DEADLINE_HOLIDAY_OPTIONS = [
     { value: 'CUSTOM', label: 'Feriados personalizados', disabled: true }
 ]
 
-export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose }) => {
+export const ColumnFormModal = ({ column = null, columns = [], boardMembers = [], onSubmit, onClose }) => {
     const dialogRef = useRef(null)
     const nameInputRef = useRef(null)
 
@@ -56,6 +58,9 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
     const includeStartDateId = useId()
     const countWeekendsId = useId()
     const holidaySourcesId = useId()
+    const userDefaultValueId = useId()
+    const userDefaultSearchId = useId()
+    const userDefaultLabelId = useId()
 
     const [name, setName] = useState(column?.name ?? '')
     const [dataType, setDataType] = useState(column?.data_type ?? 'TEXT')
@@ -67,6 +72,7 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
     const [includeStartDate, setIncludeStartDate] = useState(column?.settings?.deadline?.include_start_date ?? false)
     const [countWeekends, setCountWeekends] = useState(column?.settings?.deadline?.count_weekends ?? false)
     const [holidaySources, setHolidaySources] = useState(() => (Array.isArray(column?.settings?.deadline?.holiday_sources) ? column.settings.deadline.holiday_sources : []))
+    const [userSearch, setUserSearch] = useState('')
 
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [submitError, setSubmitError] = useState(null)
@@ -98,6 +104,13 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
 
         return ''
     })
+    const [defaultUserIds, setDefaultUserIds] = useState(() => {
+        const userIds = column?.settings?.user?.default_value
+
+        return Array.isArray(userIds)
+            ? userIds.map(String)
+            : []
+    })
 
     const [numberFormat, setNumberFormat] = useState(column?.settings?.number?.format ?? 'DECIMAL')
     const [dateMode, setDateMode] = useState(column?.settings?.date?.mode ?? 'MANUAL')
@@ -106,6 +119,20 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
         .split('\n')
         .map((option) => option.trim())
         .filter(Boolean)
+
+    const filteredBoardMembers = useMemo(() => {
+        const normalizedSearch = normalizeText(userSearch.trim())
+
+        if (!normalizedSearch) {
+            return boardMembers
+        }
+
+        return boardMembers.filter((member) => {
+            const searchableText = normalizeText(`${member.user?.name ?? ''} ${member.user?.email ?? ''}`)
+
+            return searchableText.includes(normalizedSearch)
+        })
+    }, [boardMembers, userSearch])
 
     const statusColumns = columns.filter(({ data_type, deleted_at }) => data_type === 'STATUS' && !deleted_at)
     const integerNumberColumns = columns.filter(({ data_type, deleted_at, settings }) => (data_type === 'NUMBER' && !deleted_at && settings?.number?.format === 'INTEGER'))
@@ -275,6 +302,15 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                     }
                 }
                 : null
+        } else if (dataType === 'USER') {
+            settings = defaultUserIds.length > 0
+                ? {
+                    version: 1,
+                    user: {
+                        default_value: defaultUserIds.map(Number)
+                    }
+                }
+                : null
         }
 
         setIsSubmitting(true)
@@ -295,7 +331,8 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
                     dataType === 'NUMBER' ||
                     dataType === 'DATE' ||
                     dataType === 'DEADLINE' ||
-                    dataType === 'STATUS'
+                    dataType === 'STATUS' ||
+                    dataType === 'USER'
                     ? { settings }
                     : {})
             })
@@ -395,6 +432,7 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
 
                                     if (nextDataType !== dataType) {
                                         setDefaultValue('')
+                                        setDefaultUserIds([])
 
                                         if (nextDataType === 'NUMBER') {
                                             setNumberFormat('DECIMAL')
@@ -852,6 +890,118 @@ export const ColumnFormModal = ({ column = null, columns = [], onSubmit, onClose
 
                                 <span className="column-form-modal-field-hint">
                                     Aplicado somente aos novos itens. Cada item poderá ter seu próprio status.
+                                </span>
+                            </div>
+                        )}
+
+                        {dataType === 'USER' && (
+                            <div className="column-form-modal-user-field">
+                                <span
+                                    id={userDefaultLabelId}
+                                    className="column-form-modal-field-label"
+                                >
+                                    Responsáveis iniciais (opcional)
+                                </span>
+
+                                <div className="column-form-modal-user-search">
+                                    <Search size={17} strokeWidth={2} />
+
+                                    <input
+                                        id={userDefaultSearchId}
+                                        type="search"
+                                        value={userSearch}
+                                        onChange={(event) => setUserSearch(event.target.value)}
+                                        placeholder="Buscar por nome ou e-mail..."
+                                        aria-label="Buscar responsáveis por nome ou e-mail"
+                                        disabled={isSubmitting || boardMembers.length === 0}
+                                    />
+                                </div>
+
+                                <div
+                                    className="column-form-modal-user-list"
+                                    role="group"
+                                    aria-labelledby={userDefaultLabelId}
+                                >
+                                    {boardMembers.length === 0 && (
+                                        <div className="column-form-modal-user-state">
+                                            Não há membros disponíveis neste quadro.
+                                        </div>
+                                    )}
+
+                                    {boardMembers.length > 0 && filteredBoardMembers.length === 0 && (
+                                        <div className="column-form-modal-user-state">
+                                            Nenhum usuário encontrado para essa busca.
+                                        </div>
+                                    )}
+
+                                    {filteredBoardMembers.map((member) => {
+                                        const userId = String(member.user_id)
+                                        const isSelected = defaultUserIds.includes(userId)
+
+                                        const user = member.user ?? {
+                                            id: member.user_id,
+                                            name: `Usuário ${member.user_id}`
+                                        }
+
+                                        return (
+                                            <label
+                                                key={member.user_id}
+                                                className={`column-form-modal-user ${isSelected
+                                                    ? 'column-form-modal-user-selected'
+                                                    : ''
+                                                    }`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={isSelected}
+                                                    onChange={(event) => {
+                                                        setDefaultUserIds((currentIds) => (
+                                                            event.target.checked
+                                                                ? currentIds.includes(userId)
+                                                                    ? currentIds
+                                                                    : [...currentIds, userId]
+                                                                : currentIds.filter(id => id !== userId)
+                                                        ))
+
+                                                        setSubmitError(null)
+                                                    }}
+                                                    disabled={isSubmitting}
+                                                />
+
+                                                <UserAvatar user={user} />
+
+                                                <span className="column-form-modal-user-info">
+                                                    <strong>
+                                                        {member.user?.name || 'Usuário sem nome'}
+                                                    </strong>
+
+                                                    <span>
+                                                        {member.user?.email || 'Sem e-mail'}
+                                                    </span>
+                                                </span>
+
+                                                <span
+                                                    className="column-form-modal-user-check"
+                                                    aria-hidden="true"
+                                                />
+                                            </label>
+                                        )
+                                    })}
+                                </div>
+
+                                <span className="column-form-modal-field-hint">
+                                    {defaultUserIds.length === 0
+                                        ? 'Nenhum responsável selecionado.'
+                                        : `${defaultUserIds.length} ${defaultUserIds.length === 1
+                                            ? 'responsável selecionado'
+                                            : 'responsáveis selecionados'
+                                        }.`
+                                    }
+                                </span>
+
+                                <span className="column-form-modal-field-hint">
+                                    Os usuários selecionados serão atribuídos automaticamente
+                                    aos novos itens. Cada item poderá ter seus próprios responsáveis.
                                 </span>
                             </div>
                         )}

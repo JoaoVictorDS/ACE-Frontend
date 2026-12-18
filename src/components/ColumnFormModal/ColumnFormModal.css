@@ -285,6 +285,234 @@
     gap: 10px;
 }
 
+
+/* =========================
+   USER default value
+========================= */
+
+.column-form-modal-user-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 9px;
+}
+
+/* =========================
+   Search
+========================= */
+
+.column-form-modal-user-search {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-input-background);
+
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+.column-form-modal-user-search:focus-within {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+}
+
+.column-form-modal-user-search>svg {
+    flex-shrink: 0;
+
+    color: var(--color-text-muted);
+}
+
+.column-form-modal-user-search input {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+
+    padding: 0;
+
+    border: 0;
+    outline: none;
+
+    background: transparent;
+    color: var(--color-text-primary);
+
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.column-form-modal-user-search input::placeholder {
+    color: var(--color-text-muted);
+}
+
+/* =========================
+   User list
+========================= */
+
+.column-form-modal-user-list {
+    display: flex;
+    flex-direction: column;
+
+    max-height: 230px;
+    min-height: 72px;
+
+    overflow-y: auto;
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+
+    background-color: var(--color-surface);
+}
+
+.column-form-modal-user {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 11px;
+
+    min-width: 0;
+    padding: 11px 12px;
+
+    border-bottom: 1px solid var(--color-divider);
+
+    background-color: var(--color-surface);
+
+    cursor: pointer;
+
+    transition: background-color 0.15s ease;
+}
+
+.column-form-modal-user:last-child {
+    border-bottom: 0;
+}
+
+.column-form-modal-user:hover {
+    background-color: var(--color-surface-hover);
+}
+
+.column-form-modal-user-selected {
+    background-color: var(--color-surface-hover);
+    box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.column-form-modal-user input {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    opacity: 0;
+}
+
+.column-form-modal-user:focus-within {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+/* =========================
+   User information
+========================= */
+
+.column-form-modal-user-info {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+    min-width: 0;
+
+    gap: 3px;
+}
+
+.column-form-modal-user-info strong {
+    overflow: hidden;
+
+    color: var(--color-text-primary);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.column-form-modal-user-info>span {
+    overflow: hidden;
+
+    color: var(--color-text-muted);
+
+    font-size: 11px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================
+   Selection indicator
+========================= */
+
+.column-form-modal-user-check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 18px;
+    height: 18px;
+
+    border: 1px solid var(--color-input-border);
+    border-radius: 5px;
+
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+.column-form-modal-user-selected .column-form-modal-user-check {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+}
+
+.column-form-modal-user-selected .column-form-modal-user-check::after {
+    width: 5px;
+    height: 9px;
+
+    margin-top: -2px;
+
+    border: solid white;
+    border-width: 0 2px 2px 0;
+
+    transform: rotate(45deg);
+
+    content: '';
+}
+
+/* =========================
+   Empty state
+========================= */
+
+.column-form-modal-user-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 72px;
+    padding: 16px;
+
+    color: var(--color-text-secondary);
+
+    font-size: 12px;
+    text-align: center;
+}
+
 /* =========================
    Responsive
 ========================= */
