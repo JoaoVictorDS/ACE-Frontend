@@ -6,7 +6,7 @@ import { isSortable } from '@dnd-kit/react/sortable'
 import { BoardSection } from '../BoardSection/BoardSection'
 import { AddSectionRow } from '../AddSectionRow/AddSectionRow'
 import { useResize } from '../../hooks/useResize'
-import { Plus } from 'lucide-react'
+import { Plus, Search } from 'lucide-react'
 import './BoardTable.css'
 
 const MIN_ITEM_WIDTH = 150
@@ -46,6 +46,7 @@ const boardSensors = (defaults) => [
 export const BoardTable = ({
     board,
     users,
+    searchActive = false,
     canMoveBoardStructure,
     canManageColumns,
     canMoveItems,
@@ -332,6 +333,18 @@ export const BoardTable = ({
                 >
                     <div className="board-table-body">
 
+                        {searchActive && sections.length === 0 && (
+                            <div className="board-table-search-empty" role="status">
+                                <Search size={22} strokeWidth={1.8} />
+
+                                <strong>Nenhum resultado encontrado</strong>
+
+                                <span>
+                                    Tente outro termo ou limpe a pesquisa.
+                                </span>
+                            </div>
+                        )}
+
                         {sections.map((section, index) => (
                             <BoardSection
                                 key={section.id}
@@ -359,12 +372,14 @@ export const BoardTable = ({
                             />
                         ))}
 
-                        <AddSectionRow
-                            open={addSectionOpen}
-                            onOpen={onOpenAddSection}
-                            onClose={onCloseAddSection}
-                            onCreate={onCreateSection}
-                        />
+                        {!searchActive && (
+                            <AddSectionRow
+                                open={addSectionOpen}
+                                onOpen={onOpenAddSection}
+                                onClose={onCloseAddSection}
+                                onCreate={onCreateSection}
+                            />
+                        )}
                     </div>
                 </DragDropProvider>
             </div >

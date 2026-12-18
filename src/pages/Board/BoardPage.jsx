@@ -24,6 +24,7 @@ import { Button } from '../../components/Button/Button'
 import { ConfirmDialog } from '../../components/ConfirmDialog/ConfirmDialog'
 import { getErrorMessage } from '../../utils/error'
 import { applyBoardViewFilters, hasHiddenBoardItems } from '../../utils/boardViewFilters'
+import { applyBoardSearch } from '../../utils/boardSearch'
 import { getEffectiveBoardRole, checkCanMoveBoardStructure, checkCanManageColumns, checkCanCreateItemUpdate, checkCanCreateComment, checkCanMoveBoardViews } from '../../policies/boardPolicy'
 import './BoardPage.css'
 
@@ -61,6 +62,8 @@ export const BoardPage = () => {
 
     const { error, success } = useToast()
 
+    const [searchQuery, setSearchQuery] = useState('')
+
     const [selectedBoardViewId, setSelectedBoardViewId] = useState(null)
     const [boardViewPendingDelete, setBoardViewPendingDelete] = useState(null)
 
@@ -83,17 +86,23 @@ export const BoardPage = () => {
     const selectedBoardView = board.board_views?.find((view) => view.id === selectedBoardViewId) ?? null
     const previousBoardViewsRef = useRef(board.board_views)
 
-    const displayedBoard = useMemo(() => {
+    const boardFilteredByView = useMemo(() => {
         if (!selectedBoardView) return board
 
         return applyBoardViewFilters(board, selectedBoardView.filters)
     }, [board, selectedBoardView])
+
+    const displayedBoard = useMemo(() => {
+        return applyBoardSearch(boardFilteredByView, searchQuery, boardMembers)
+    }, [boardFilteredByView, searchQuery, boardMembers])
 
     const hasHiddenItems = hasHiddenBoardItems(board, displayedBoard)
 
     useEffect(() => {
         setSelectedItemState(null)
         setSelectedBoardViewId(null)
+        setSearchQuery('')
+        setSelectedItemIds([])
     }, [boardId])
 
     useEffect(() => {
@@ -154,6 +163,12 @@ export const BoardPage = () => {
     const canManageColumns = checkCanManageColumns(currentBoardRole)
     const canCreateItemUpdate = checkCanCreateItemUpdate(currentBoardRole)
     const canCreateComment = checkCanCreateComment(currentBoardRole)
+
+    const handleBoardSearchChange = (value) => {
+        setSearchQuery(value)
+
+        setSelectedItemIds([])
+    }
 
     const handleOpenAddItem = (sectionId) => {
         setAddItemSectionId(sectionId)
@@ -685,12 +700,15 @@ export const BoardPage = () => {
                 board={board}
                 onNewItem={handleOpenAddItem}
                 onNewSection={handleOpenAddSection}
+                searchValue={searchQuery}
+                onSearchChange={handleBoardSearchChange}
             />
 
             <main className="board-page-content">
                 <BoardTable
                     board={displayedBoard}
                     users={boardMembers}
+                    searchActive={Boolean(searchQuery.trim())}
                     canMoveBoardStructure={canMoveBoardStructure}
                     canManageColumns={canManageColumns}
                     canMoveItems={!hasHiddenItems}

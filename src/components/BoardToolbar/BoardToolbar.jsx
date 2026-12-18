@@ -3,7 +3,7 @@ import { ArrowUpDown, ChevronDown, Filter, Plus, Search, Settings2 } from 'lucid
 import { Button } from '../Button/Button'
 import './BoardToolbar.css'
 
-export const BoardToolbar = ({ board, onNewItem, onNewSection }) => {
+export const BoardToolbar = ({ board, onNewItem, onNewSection, searchValue = '', onSearchChange }) => {
     const [showNewItemMenu, setShowNewItemMenu] = useState(false)
     const newItemRef = useRef(null)
 
@@ -75,7 +75,7 @@ export const BoardToolbar = ({ board, onNewItem, onNewSection }) => {
                         </div>
                     )}
                 </div>
-                
+
                 <Button
                     variant="secondary"
                     type="button"
@@ -115,6 +115,8 @@ export const BoardToolbar = ({ board, onNewItem, onNewSection }) => {
 
                 <input
                     type="search"
+                    value={searchValue}
+                    onChange={(event) => onSearchChange(event.target.value)}
                     placeholder={`Pesquisar ${board.item_label_plural.toLowerCase()}`}
                     aria-label={`Pesquisar ${board.item_label_plural.toLowerCase()}`}
                 />

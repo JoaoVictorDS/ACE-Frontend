@@ -13,6 +13,7 @@ export const BoardSection = ({
     columns,
     users,
     board,
+    searchActive = false,
     canMoveBoardStructure,
     canMoveItems,
     gridTemplateColumns,
@@ -286,14 +287,16 @@ export const BoardSection = ({
                     </span>
                 </div>
 
-                <button
-                    type="button"
-                    className="board-section-add"
-                    title={`Adicionar ${board.item_label_singular.toLowerCase()}`}
-                    onClick={() => onOpenAddItem(section.id)}
-                >
-                    <Plus size={15} />
-                </button>
+                {!searchActive && (
+                    <button
+                        type="button"
+                        className="board-section-add"
+                        title={`Adicionar ${board.item_label_singular.toLowerCase()}`}
+                        onClick={() => onOpenAddItem(section.id)}
+                    >
+                        <Plus size={15} />
+                    </button>
+                )}
 
                 <div
                     ref={sectionMenuRef}
@@ -330,17 +333,19 @@ export const BoardSection = ({
 
                     {renderItems()}
 
-                    <div className="board-section-add-item-row">
-                        <AddItemRow
-                            open={addItemOpen}
-                            onOpen={() => onOpenAddItem(section.id)}
-                            onClose={onCloseAddItem}
-                            onCreate={(title) => onCreateItem({
-                                sectionId: section.id,
-                                title
-                            })}
-                        />
-                    </div>
+                    {!searchActive && (
+                        <div className="board-section-add-item-row">
+                            <AddItemRow
+                                open={addItemOpen}
+                                onOpen={() => onOpenAddItem(section.id)}
+                                onClose={onCloseAddItem}
+                                onCreate={(title) => onCreateItem({
+                                    sectionId: section.id,
+                                    title
+                                })}
+                            />
+                        </div>
+                    )}
                 </div>
             )}
         </section>

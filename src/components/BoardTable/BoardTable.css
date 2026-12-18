@@ -135,7 +135,6 @@ body.is-resizing * {
     user-select: none !important;
 }
 
-
 /* ========================================
    Corpo
 ======================================== */
@@ -186,4 +185,35 @@ body.is-resizing * {
 .board-table-add-column:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 1px;
+}
+
+.board-table-search-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    min-height: 180px;
+    padding: 32px;
+
+    color: var(--color-text-secondary);
+
+    text-align: center;
+}
+
+.board-table-search-empty>svg {
+    color: var(--color-text-muted);
+}
+
+.board-table-search-empty strong {
+    color: var(--color-text-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.board-table-search-empty span {
+    font-size: 12px;
 }
