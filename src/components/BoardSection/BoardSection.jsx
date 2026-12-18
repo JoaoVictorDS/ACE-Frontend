@@ -29,9 +29,11 @@ export const BoardSection = ({
     onCloseAddItem,
     selectedItemIds,
     onToggleItemSelection,
-    onToggleSectionSelection
+    onToggleSectionSelection,
+    isCollapsed = false,
+    onCollapseChange,
 }) => {
-    const [collapsed, setCollapsed] = useState(false)
+    const [collapsed, setCollapsed] = useState(isCollapsed)
     const [editingName, setEditingName] = useState(false)
     const [sectionName, setSectionName] = useState(section.name ?? '')
     const [savingName, setSavingName] = useState(false)
@@ -105,6 +107,10 @@ export const BoardSection = ({
             setCollapsed(false)
         }
     }, [addItemOpen])
+
+    useEffect(() => {
+        setCollapsed(isCollapsed)
+    }, [isCollapsed])
 
     const handleStartNameEdit = () => {
         if (savingNameRef.current) return
@@ -180,6 +186,22 @@ export const BoardSection = ({
         onDeleteSection(section)
     }
 
+    const handleToggleCollapse = async () => {
+        const previousCollapsed = collapsed
+        const nextCollapsed = !previousCollapsed
+
+        setCollapsed(nextCollapsed)
+
+        const saved = await onCollapseChange({
+            sectionId: section.id,
+            collapsed: nextCollapsed
+        })
+
+        if (saved === false) {
+            setCollapsed(previousCollapsed)
+        }
+    }
+
     const renderItems = () => {
         if (items.length === 0) {
             return (
@@ -233,7 +255,7 @@ export const BoardSection = ({
                 <button
                     type="button"
                     className="board-section-toggle"
-                    onClick={() => setCollapsed((current) => !current)}
+                    onClick={handleToggleCollapse}
                     aria-label={collapsed ? 'Expandir seção' : 'Recolher seção'}
                 >
                     {collapsed

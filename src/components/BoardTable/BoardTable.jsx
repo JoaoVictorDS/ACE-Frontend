@@ -84,6 +84,7 @@ export const BoardTable = ({
 
     const [itemWidth, setItemWidth] = useState(board.preferences?.item_width ?? DEFAULT_ITEM_WIDTH)
     const [columnWidths, setColumnWidths] = useState(board.preferences?.column_widths ?? {})
+    const hiddenSections = board.preferences?.hidden_sections ?? {}
     const columns = [...board.columns].filter((column) => !column.deleted_at).sort((a, b) => a.order - b.order)
     const sections = [...board.sections].filter((section) => !section.deleted_at).sort((a, b) => a.order - b.order)
 
@@ -135,6 +136,14 @@ export const BoardTable = ({
 
         await onUpdatePreferences({
             column_widths: newWidths
+        })
+    }
+
+    const handleSectionCollapseChange = async ({ sectionId, collapsed }) => {
+        return await onUpdatePreferences({
+            hidden_sections: {
+                [sectionId]: collapsed
+            }
         })
     }
 
@@ -369,6 +378,8 @@ export const BoardTable = ({
                                 selectedItemIds={selectedItemIds}
                                 onToggleItemSelection={onToggleItemSelection}
                                 onToggleSectionSelection={onToggleSectionSelection}
+                                isCollapsed={hiddenSections[section.id] === true}
+                                onCollapseChange={handleSectionCollapseChange}
                             />
                         ))}
 

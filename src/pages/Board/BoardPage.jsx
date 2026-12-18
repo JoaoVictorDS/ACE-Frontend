@@ -500,11 +500,14 @@ export const BoardPage = () => {
     const handleUpdatePreferences = async (preferences) => {
         try {
             await updateBoardMemberPreferences(preferences)
+            return true
         } catch (err) {
             error({
                 title: 'Erro ao salvar preferências',
                 message: getErrorMessage(err)
             })
+
+            return false
         }
     }
 
