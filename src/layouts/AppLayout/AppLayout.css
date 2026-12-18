@@ -31,6 +31,15 @@
     padding: 36px 40px 48px;
 }
 
+.app-layout-body.sidebar-hidden .app-sidebar {
+    display: none;
+}
+
+.app-layout-body.sidebar-hidden .app-layout-main {
+    width: 100%;
+    margin-left: 0;
+}
+
 @media (max-width: 800px) {
     .app-layout-main {
         padding: 28px 24px;

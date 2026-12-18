@@ -11,7 +11,7 @@
 
 .app-header-content {
     width: 100%;
-    max-width: 1400px;
+    max-width: none;
     height: 100%;
     margin: 0 auto;
     padding: 0 24px;
@@ -322,6 +322,51 @@
 .app-header-dropdown-logout:hover {
     background-color: var(--color-danger-light);
     color: var(--color-danger);
+}
+
+/* Brand */
+.app-header-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Sidebar Toggle */
+.app-header-sidebar-toggle {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-lg);
+
+    background: transparent;
+    color: var(--color-text-secondary);
+
+    cursor: pointer;
+
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease;
+}
+
+.app-header-sidebar-toggle:hover {
+    background-color: var(--color-surface-hover);
+    color: var(--color-primary);
+}
+
+.app-header-sidebar-toggle:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.app-header-sidebar-toggle.is-active {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary);
 }
 
 /* Responsive */

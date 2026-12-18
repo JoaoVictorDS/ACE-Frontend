@@ -10,7 +10,7 @@ import { useToast } from '../../hooks/useToast'
 import { getErrorMessage } from '../../utils/error'
 import './Header.css'
 
-export const Header = () => {
+export const Header = ({ sidebarHidden, onToggleSidebar, isTogglingSidebar }) => {
     const userMenuRef = useRef(null)
 
     const [showUserMenu, setShowUserMenu] = useState(false)
@@ -73,12 +73,39 @@ export const Header = () => {
     return (
         <header className="app-header">
             <div className="app-header-content">
-                <Link
-                    to="/dashboard"
-                    className="app-header-logo"
-                >
-                    ACE
-                </Link>
+                <div className="app-header-brand">
+                    <button
+                        type="button"
+                        className={`app-header-sidebar-toggle ${!sidebarHidden ? 'is-active' : ''}`}
+                        onClick={onToggleSidebar}
+                        disabled={isTogglingSidebar}
+                        aria-label={sidebarHidden ? 'Mostrar menu lateral' : 'Esconder menu lateral'}
+                        aria-pressed={!sidebarHidden}
+                        title={sidebarHidden ? 'Mostrar menu lateral' : 'Esconder menu lateral'}
+                    >
+                        <svg
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <path d="M9 4v16" />
+                        </svg>
+                    </button>
+
+                    <Link
+                        to="/dashboard"
+                        className="app-header-logo"
+                    >
+                        ACE
+                    </Link>
+                </div>
 
                 <div className="app-header-actions">
                     <NotificationButton />
