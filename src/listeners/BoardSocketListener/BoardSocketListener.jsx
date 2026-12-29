@@ -13,6 +13,15 @@ export const BoardSocketListener = ({ boardId }) => {
             return
         }
 
+        const handleConnect = () => {
+            socket.emit('board:join', boardId)
+
+            void queryClient.invalidateQueries({
+                queryKey: ['board', boardId],
+                exact: true
+            })
+        }
+
         const handleDomainChanged = (event) => {
             void dispatchBoardChange({
                 queryClient,
@@ -26,13 +35,20 @@ export const BoardSocketListener = ({ boardId }) => {
             })
         }
 
-        socket.emit('board:join', boardId)
-
+        socket.on('connect', handleConnect)
         socket.on('domain:changed', handleDomainChanged)
 
+        if (socket.connected) {
+            handleConnect()
+        }
+
         return () => {
+            socket.off('connect', handleConnect)
             socket.off('domain:changed', handleDomainChanged)
-            socket.emit('board:leave', boardId)
+
+            if (socket.connected) {
+                socket.emit('board:leave', boardId)
+            }
         }
     }, [socket, boardId, queryClient])
 

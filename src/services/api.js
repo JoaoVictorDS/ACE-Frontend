@@ -39,6 +39,10 @@ function isSameSession(firstToken, secondToken) {
     return !!sessionId && sessionId === getSessionId(secondToken)
 }
 
+export function isCurrentSession(token) {
+    return !logoutPromise && isSameSession(token, getAccessToken())
+}
+
 function withAuthLock(callback) {
     if (!navigator.locks) {
         return callback()
@@ -81,7 +85,7 @@ async function performRefresh(tokenBeforeRefresh) {
     return refreshPromise
 }
 
-async function refreshToken(failedToken) {
+export async function refreshToken(failedToken) {
     if (!failedToken || logoutPromise) return null
 
     return withAuthLock(async () => {
