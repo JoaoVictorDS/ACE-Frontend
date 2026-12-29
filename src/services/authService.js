@@ -1,4 +1,4 @@
-import api from './api'
+import api, { logoutSession } from './api'
 import { API_ENDPOINTS } from '../constants/apiEndpoints'
 
 export const authenticateUser = async ({ email, password }) => {
@@ -11,5 +11,5 @@ export const authenticateUser = async ({ email, password }) => {
 }
 
 export const logoutUser = async () => {
-    await api.post(API_ENDPOINTS.AUTH.LOGOUT)
+    await logoutSession()
 }

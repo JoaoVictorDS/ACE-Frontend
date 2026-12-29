@@ -54,9 +54,7 @@ export const AuthProvider = ({ children }) => {
 
     const logoutMutation = useMutation({
         mutationFn: logoutUser,
-
-        onSettled: () => {
-            localStorage.removeItem(STORAGE_KEYS.ACCESS_TOKEN)
+        onSuccess: () => {
             _clearQuery()
         },
     })
