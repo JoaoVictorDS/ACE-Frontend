@@ -10,7 +10,7 @@ export const BOARD_CHANGE_SYNC_REGISTRY = {
     },
 
     COLUMN_RESTRICTION: {
-        UPDATE: syncVisibleColumns
+        UPDATE: syncColumnUpdate
     },
 
     ITEM_UPDATE: {

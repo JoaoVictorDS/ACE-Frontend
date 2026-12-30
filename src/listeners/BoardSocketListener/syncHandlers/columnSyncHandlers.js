@@ -2,32 +2,13 @@ import { getColumnsByBoard } from '../../../services/columnService'
 
 const pendingSyncs = new Map()
 
-export const syncVisibleColumns = ({ queryClient, boardId }) => {
+const enqueueSync = (boardId, callback) => {
     const syncKey = String(boardId)
     const previousSync = pendingSyncs.get(syncKey) ?? Promise.resolve()
 
     const currentSync = previousSync
         .catch(() => { })
-        .then(async () => {
-            const columns = await getColumnsByBoard(boardId)
-            const queryKey = ['board', boardId]
-
-            await queryClient.cancelQueries({
-                queryKey,
-                exact: true
-            })
-
-            queryClient.setQueryData(queryKey, currentBoard => {
-                if (!currentBoard) {
-                    return currentBoard
-                }
-
-                return {
-                    ...currentBoard,
-                    columns
-                }
-            })
-        })
+        .then(callback)
 
     pendingSyncs.set(syncKey, currentSync)
 
@@ -42,9 +23,34 @@ export const syncVisibleColumns = ({ queryClient, boardId }) => {
     return currentSync
 }
 
-export const syncColumnUpdate = ({ queryClient, boardId }) => {
-    return queryClient.invalidateQueries({
-        queryKey: ['board', boardId],
-        exact: true
+export const syncVisibleColumns = ({ queryClient, boardId }) => {
+    return enqueueSync(boardId, async () => {
+        const columns = await getColumnsByBoard(boardId)
+        const queryKey = ['board', boardId]
+
+        await queryClient.cancelQueries({
+            queryKey,
+            exact: true
+        })
+
+        queryClient.setQueryData(queryKey, currentBoard => {
+            if (!currentBoard) {
+                return currentBoard
+            }
+
+            return {
+                ...currentBoard,
+                columns
+            }
+        })
     })
+}
+
+export const syncColumnUpdate = ({ queryClient, boardId }) => {
+    return enqueueSync(boardId, () =>
+        queryClient.invalidateQueries({
+            queryKey: ['board', boardId],
+            exact: true
+        })
+    )
 }
